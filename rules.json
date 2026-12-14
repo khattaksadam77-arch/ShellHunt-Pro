@@ -1,0 +1,11 @@
+{
+  "extensions": [".php", ".phtml", ".php3", ".php4", ".php5", ".asp", ".aspx", ".ashx", ".asmx", ".jsp", ".jspx", ".js", ".py", ".pl", ".cgi", ".sh", ".ps1"],
+  "watch_directories": ["uploads", "upload", "tmp", "temp", "cache", "backup"],
+  "weights": {"command_execution": 25, "code_evaluation": 20, "file_writing": 12, "encoded_blob": 18, "obfuscation": 18, "hidden_name": 8, "unusual_location": 8, "recently_modified": 5},
+  "patterns": {
+    "command_execution": ["\\b(?:shell_exec|exec|system|passthru|popen|proc_open)\\s*\\(", "\\bRuntime\\s*[.+]\\s*getRuntime\\s*\\(\\s*\\)\\s*[.+]\\s*exec\\s*\\(", "\\bProcessBuilder\\s*\\(", "\\bWScript\\s*[.+]\\s*Shell\\b"],
+    "code_evaluation": ["\\beval\\s*\\(", "\\bassert\\s*\\(", "\\b(?:ScriptEngine|eval)\\b"],
+    "file_writing": ["\\b(?:file_put_contents|fwrite|fopen|move_uploaded_file)\\s*\\(", "\\b(?:FileOutputStream|Files\\s*[.+]\\s*write)\\b"]
+  },
+  "base64": {"min_length": 80, "entropy_threshold": 4.2}
+}
