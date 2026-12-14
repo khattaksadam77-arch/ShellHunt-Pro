@@ -1,0 +1,420 @@
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from PySide6.QtCore import QObject, QThread, Signal, Qt
+from PySide6.QtGui import QAction, QFont
+from PySide6.QtWidgets import (
+    QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
+    QMainWindow, QMessageBox, QPushButton, QProgressBar, QStackedWidget,
+    QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox
+)
+
+from shellhunt.scanner import FileResult, load_rules, scan_directory
+from shellhunt.reporting import build_report, write_html_report, write_json_report, write_text_report
+
+
+APP_NAME = "ShellHunt Desktop"
+APP_VERSION = "2.1.0"
+
+
+DARK_STYLE = """
+QWidget { background:#0b1220; color:#e5edf8; font-family:'Segoe UI', sans-serif; font-size:13px; }
+QMainWindow { background:#0b1220; }
+QFrame#Sidebar { background:#101a2b; border-right:1px solid #223149; }
+QLabel#Brand { font-size:22px; font-weight:700; color:#f4f8ff; padding:8px 4px; }
+QLabel#Muted { color:#91a3bd; }
+QLabel#PageTitle { font-size:25px; font-weight:700; color:#f4f8ff; }
+QLabel#Metric { font-size:28px; font-weight:700; color:#f4f8ff; }
+QFrame#Panel, QFrame#MetricCard { background:#111d30; border:1px solid #263750; border-radius:12px; }
+QPushButton { background:#1c2b42; color:#eaf2ff; border:1px solid #304663; border-radius:8px; padding:10px 14px; font-weight:600; }
+QPushButton:hover { background:#263b59; }
+QPushButton#Primary { background:#1677d2; border:1px solid #278be8; color:white; }
+QPushButton#Primary:hover { background:#2388e4; }
+QPushButton:disabled { color:#687991; background:#172337; }
+QTableWidget { background:#0f1a2b; alternate-background-color:#132139; border:1px solid #263750; border-radius:8px; gridline-color:#263750; }
+QHeaderView::section { background:#17263c; color:#aebed3; padding:9px; border:0; font-weight:600; }
+QTableWidget::item { padding:7px; }
+QComboBox { background:#132139; border:1px solid #304663; border-radius:7px; padding:7px; }
+QProgressBar { background:#17263c; border:0; border-radius:5px; height:9px; text-align:center; }
+QProgressBar::chunk { background:#1d91e8; border-radius:5px; }
+"""
+
+
+class ScanWorker(QObject):
+    finished = Signal(object)
+    failed = Signal(str)
+
+    def __init__(self, root: Path, rules_path: Path | None):
+        super().__init__()
+        self.root = root
+        self.rules_path = rules_path
+
+    def run(self):
+        try:
+            rules = load_rules(self.rules_path) if self.rules_path else load_rules()
+            results = scan_directory(self.root, rules=rules)
+            self.finished.emit(results)
+        except Exception as exc:
+            self.failed.emit(str(exc))
+
+
+class MetricCard(QFrame):
+    def __init__(self, label: str, value: str = "0"):
+        super().__init__()
+        self.setObjectName("MetricCard")
+        layout = QVBoxLayout(self)
+        caption = QLabel(label.upper())
+        caption.setObjectName("Muted")
+        self.value = QLabel(value)
+        self.value.setObjectName("Metric")
+        layout.addWidget(caption)
+        layout.addWidget(self.value)
+
+    def set_value(self, value: str | int):
+        self.value.setText(str(value))
+
+
+class ShellHuntWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(f"{APP_NAME}  •  v{APP_VERSION}")
+        self.resize(1280, 800)
+        self.setMinimumSize(980, 640)
+        self.results: list[FileResult] = []
+        self.scan_root: Path | None = None
+        self.rules_path: Path | None = None
+        self.thread: QThread | None = None
+        self.worker: ScanWorker | None = None
+
+        central = QWidget()
+        self.setCentralWidget(central)
+        outer = QHBoxLayout(central)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        sidebar = QFrame()
+        sidebar.setObjectName("Sidebar")
+        sidebar.setFixedWidth(220)
+        side = QVBoxLayout(sidebar)
+        side.setContentsMargins(18, 22, 18, 18)
+        side.setSpacing(12)
+        brand = QLabel("◈ ShellHunt")
+        brand.setObjectName("Brand")
+        side.addWidget(brand)
+        sub = QLabel("DEFENSIVE FILE ANALYSIS")
+        sub.setObjectName("Muted")
+        side.addWidget(sub)
+        side.addSpacing(24)
+
+        self.dashboard_nav = QPushButton("▦   Overview")
+        self.scan_nav = QPushButton("⌕   File Scanner")
+        self.results_nav = QPushButton("▤   Findings")
+        self.dashboard_nav.clicked.connect(lambda: self.pages.setCurrentIndex(0))
+        self.scan_nav.clicked.connect(lambda: self.pages.setCurrentIndex(1))
+        self.results_nav.clicked.connect(lambda: self.pages.setCurrentIndex(2))
+        for button in (self.dashboard_nav, self.scan_nav, self.results_nav):
+            button.setMinimumHeight(42)
+            button.setStyleSheet("text-align:left; padding-left:14px;")
+            side.addWidget(button)
+        side.addStretch()
+        version = QLabel(f"ShellHunt Desktop\nv{APP_VERSION}")
+        version.setObjectName("Muted")
+        side.addWidget(version)
+        outer.addWidget(sidebar)
+
+        content = QWidget()
+        self.content_layout = QVBoxLayout(content)
+        self.content_layout.setContentsMargins(28, 24, 28, 22)
+        self.content_layout.setSpacing(18)
+        outer.addWidget(content, 1)
+
+        self.pages = QStackedWidget()
+        self.content_layout.addWidget(self.pages)
+        self.pages.addWidget(self._build_dashboard())
+        self.pages.addWidget(self._build_scanner())
+        self.pages.addWidget(self._build_findings())
+        self.statusBar().showMessage("Ready • Scanning is read-only; files are never executed or modified.")
+
+        file_menu = self.menuBar().addMenu("File")
+        open_action = QAction("Select scan folder…", self)
+        open_action.triggered.connect(self.choose_folder)
+        file_menu.addAction(open_action)
+        export_action = QAction("Export reports…", self)
+        export_action.triggered.connect(self.export_reports)
+        file_menu.addAction(export_action)
+        help_menu = self.menuBar().addMenu("Help")
+        about_action = QAction("About ShellHunt", self)
+        about_action.triggered.connect(self.show_about)
+        help_menu.addAction(about_action)
+
+    def _heading(self, title: str, subtitle: str) -> QVBoxLayout:
+        layout = QVBoxLayout()
+        title_label = QLabel(title)
+        title_label.setObjectName("PageTitle")
+        subtitle_label = QLabel(subtitle)
+        subtitle_label.setObjectName("Muted")
+        layout.addWidget(title_label)
+        layout.addWidget(subtitle_label)
+        return layout
+
+    def _build_dashboard(self) -> QWidget:
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setSpacing(18)
+        layout.addLayout(self._heading("Security Overview", "Static analysis for suspicious web and script files."))
+        cards = QHBoxLayout()
+        self.card_scanned = MetricCard("Files scanned")
+        self.card_flagged = MetricCard("Files with indicators")
+        self.card_high = MetricCard("High risk")
+        self.card_medium = MetricCard("Medium risk")
+        for card in (self.card_scanned, self.card_flagged, self.card_high, self.card_medium):
+            cards.addWidget(card)
+        layout.addLayout(cards)
+
+        panel = QFrame()
+        panel.setObjectName("Panel")
+        panel_layout = QVBoxLayout(panel)
+        panel_layout.setContentsMargins(20, 18, 20, 18)
+        panel_layout.addWidget(QLabel("Start a new analysis"))
+        self.dashboard_path = QLabel("No folder selected")
+        self.dashboard_path.setObjectName("Muted")
+        self.dashboard_path.setWordWrap(True)
+        panel_layout.addWidget(self.dashboard_path)
+        actions = QHBoxLayout()
+        choose = QPushButton("Choose folder")
+        choose.clicked.connect(self.choose_folder)
+        scan = QPushButton("Start scan")
+        scan.setObjectName("Primary")
+        scan.clicked.connect(self.start_scan)
+        actions.addWidget(choose)
+        actions.addWidget(scan)
+        actions.addStretch()
+        panel_layout.addLayout(actions)
+        layout.addWidget(panel)
+
+        info = QFrame()
+        info.setObjectName("Panel")
+        info_layout = QVBoxLayout(info)
+        info_layout.addWidget(QLabel("Analysis principles"))
+        info_layout.addWidget(QLabel("• Read-only scanning — source files are not changed."))
+        info_layout.addWidget(QLabel("• Scanned content is never executed."))
+        info_layout.addWidget(QLabel("• Findings are heuristic indicators, not proof of compromise."))
+        layout.addWidget(info)
+        layout.addStretch()
+        return page
+
+    def _build_scanner(self) -> QWidget:
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setSpacing(16)
+        layout.addLayout(self._heading("File Scanner", "Choose a directory and run a local static-analysis scan."))
+        panel = QFrame()
+        panel.setObjectName("Panel")
+        panel_layout = QVBoxLayout(panel)
+        self.selected_path = QLabel("No folder selected")
+        self.selected_path.setWordWrap(True)
+        self.selected_path.setObjectName("Muted")
+        panel_layout.addWidget(self.selected_path)
+        controls = QHBoxLayout()
+        self.choose_button = QPushButton("Browse folder")
+        self.choose_button.clicked.connect(self.choose_folder)
+        self.scan_button = QPushButton("Start scan")
+        self.scan_button.setObjectName("Primary")
+        self.scan_button.clicked.connect(self.start_scan)
+        self.rules_button = QPushButton("Load custom rules")
+        self.rules_button.clicked.connect(self.choose_rules)
+        controls.addWidget(self.choose_button)
+        controls.addWidget(self.scan_button)
+        controls.addWidget(self.rules_button)
+        controls.addStretch()
+        panel_layout.addLayout(controls)
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 1)
+        self.progress.setValue(0)
+        panel_layout.addWidget(self.progress)
+        self.scan_status = QLabel("Ready to scan")
+        self.scan_status.setObjectName("Muted")
+        panel_layout.addWidget(self.scan_status)
+        layout.addWidget(panel)
+        layout.addStretch()
+        return page
+
+    def _build_findings(self) -> QWidget:
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setSpacing(14)
+        header = QHBoxLayout()
+        header.addLayout(self._heading("Scan Findings", "Review flagged files, severity and detection evidence."))
+        header.addStretch()
+        self.filter_box = QComboBox()
+        self.filter_box.addItems(["All risk levels", "High", "Medium", "Low", "No indicators"])
+        self.filter_box.currentTextChanged.connect(self.populate_table)
+        header.addWidget(self.filter_box)
+        export = QPushButton("Export reports")
+        export.clicked.connect(self.export_reports)
+        header.addWidget(export)
+        layout.addLayout(header)
+        self.findings_table = QTableWidget(0, 5)
+        self.findings_table.setHorizontalHeaderLabels(["File", "Risk", "Score", "Findings", "SHA-256"])
+        self.findings_table.setAlternatingRowColors(True)
+        self.findings_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.findings_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.findings_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        self.findings_table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
+        self.findings_table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
+        layout.addWidget(self.findings_table)
+        self.findings_table.cellDoubleClicked.connect(self.show_finding_details)
+        return page
+
+    def choose_folder(self):
+        folder = QFileDialog.getExistingDirectory(self, "Select folder to scan")
+        if folder:
+            self.scan_root = Path(folder)
+            self.selected_path.setText(str(self.scan_root))
+            self.dashboard_path.setText(str(self.scan_root))
+            self.pages.setCurrentIndex(1)
+
+    def choose_rules(self):
+        file_name, _ = QFileDialog.getOpenFileName(self, "Select custom rules", "", "JSON rules (*.json)")
+        if file_name:
+            try:
+                load_rules(Path(file_name))
+                self.rules_path = Path(file_name)
+                self.scan_status.setText(f"Custom rules loaded: {self.rules_path.name}")
+            except Exception as exc:
+                QMessageBox.critical(self, "Invalid rules", str(exc))
+
+    def start_scan(self):
+        if self.scan_root is None:
+            self.choose_folder()
+        if self.scan_root is None:
+            return
+        if self.thread is not None and self.thread.isRunning():
+            return
+        self.scan_button.setEnabled(False)
+        self.choose_button.setEnabled(False)
+        self.rules_button.setEnabled(False)
+        self.progress.setRange(0, 0)
+        self.scan_status.setText("Scanning… please wait")
+        self.statusBar().showMessage(f"Scanning {self.scan_root}")
+        self.thread = QThread()
+        self.worker = ScanWorker(self.scan_root, self.rules_path)
+        self.worker.moveToThread(self.thread)
+        self.thread.started.connect(self.worker.run)
+        self.worker.finished.connect(self.scan_finished)
+        self.worker.failed.connect(self.scan_failed)
+        self.worker.finished.connect(self.thread.quit)
+        self.worker.failed.connect(self.thread.quit)
+        self.thread.finished.connect(self.thread.deleteLater)
+        self.thread.start()
+
+    def _reset_scan_controls(self):
+        self.scan_button.setEnabled(True)
+        self.choose_button.setEnabled(True)
+        self.rules_button.setEnabled(True)
+        self.progress.setRange(0, 1)
+        self.progress.setValue(1)
+
+    def scan_finished(self, results):
+        self.results = results
+        self._reset_scan_controls()
+        self.scan_status.setText(f"Completed • {len(results)} supported files inspected")
+        self.statusBar().showMessage("Scan completed. Review findings before taking action.")
+        self.refresh_summary()
+        self.populate_table()
+        self.pages.setCurrentIndex(2)
+        self.thread = None
+        self.worker = None
+
+    def scan_failed(self, message: str):
+        self._reset_scan_controls()
+        self.scan_status.setText("Scan failed")
+        self.statusBar().showMessage("Scan failed")
+        QMessageBox.critical(self, "Scan failed", message)
+        self.thread = None
+        self.worker = None
+
+    def refresh_summary(self):
+        flagged = [r for r in self.results if r.score > 0]
+        self.card_scanned.set_value(len(self.results))
+        self.card_flagged.set_value(len(flagged))
+        self.card_high.set_value(sum(r.risk == "High" for r in flagged))
+        self.card_medium.set_value(sum(r.risk == "Medium" for r in flagged))
+
+    def populate_table(self):
+        if not hasattr(self, "findings_table"):
+            return
+        selected = self.filter_box.currentText() if hasattr(self, "filter_box") else "All risk levels"
+        if selected == "No indicators":
+            visible = [r for r in self.results if r.score == 0 and not r.error]
+        elif selected == "All risk levels":
+            visible = self.results
+        else:
+            visible = [r for r in self.results if r.risk == selected]
+        self.findings_table.setRowCount(len(visible))
+        for row, result in enumerate(visible):
+            findings = "; ".join(f"{f.category}: {f.description}" for f in result.findings) or (result.error or "No indicators")
+            values = [result.path, result.risk, str(result.score), findings, result.sha256[:16] if result.sha256 else "—"]
+            for col, value in enumerate(values):
+                item = QTableWidgetItem(value)
+                if col == 1:
+                    item.setForeground(Qt.GlobalColor.red if result.risk == "High" else Qt.GlobalColor.yellow if result.risk == "Medium" else Qt.GlobalColor.green)
+                self.findings_table.setItem(row, col, item)
+        self.findings_table.resizeRowsToContents()
+
+    def show_finding_details(self, row: int, _column: int):
+        path_item = self.findings_table.item(row, 0)
+        if not path_item:
+            return
+        result = next((r for r in self.results if r.path == path_item.text()), None)
+        if result is None:
+            return
+        details = [f"File: {result.path}", f"Risk: {result.risk}", f"Score: {result.score}/100", f"SHA-256: {result.sha256 or 'Unavailable'}", ""]
+        for finding in result.findings:
+            details.append(f"[{finding.category}] {finding.description}")
+            if finding.line:
+                details.append(f"Line: {finding.line}")
+            if finding.evidence:
+                details.append(f"Evidence: {finding.evidence}")
+            details.append("")
+        if result.error:
+            details.append(f"Note: {result.error}")
+        QMessageBox.information(self, "Finding details", "\n".join(details) or "No additional details.")
+
+    def export_reports(self):
+        if not self.results or self.scan_root is None:
+            QMessageBox.information(self, "No scan results", "Run a scan before exporting reports.")
+            return
+        prefix, _ = QFileDialog.getSaveFileName(self, "Export report (choose filename prefix)", "shellhunt-report", "Report prefix (*)")
+        if not prefix:
+            return
+        try:
+            report = build_report(self.scan_root, self.results)
+            target = Path(prefix)
+            write_json_report(report, target.with_suffix(".json"))
+            write_text_report(report, target.with_suffix(".txt"))
+            write_html_report(report, target.with_suffix(".html"))
+            QMessageBox.information(self, "Reports exported", f"Reports saved:\n{target.with_suffix('.json')}\n{target.with_suffix('.txt')}\n{target.with_suffix('.html')}")
+        except Exception as exc:
+            QMessageBox.critical(self, "Export failed", str(exc))
+
+    def show_about(self):
+        QMessageBox.about(self, "About ShellHunt", f"{APP_NAME} v{APP_VERSION}\n\nDefensive static-analysis desktop interface.\nScanned files are not executed or modified.")
+
+
+def main():
+    app = QApplication(sys.argv)
+    app.setApplicationName(APP_NAME)
+    app.setStyle("Fusion")
+    app.setStyleSheet(DARK_STYLE)
+    app.setFont(QFont("Segoe UI", 10))
+    window = ShellHuntWindow()
+    window.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
