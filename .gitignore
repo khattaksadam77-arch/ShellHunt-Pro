@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+reports/*.html
+reports/*-scan.json
+reports/*-scan.txt
