@@ -9,7 +9,7 @@ from PySide6.QtGui import QAction, QFont
 from PySide6.QtWidgets import (
     QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
     QMainWindow, QMessageBox, QPushButton, QProgressBar, QStackedWidget,
-    QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox
+    QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox, QLineEdit
 )
 
 from shellhunt.scanner import FileResult, load_rules, scan_directory
@@ -83,7 +83,9 @@ class ShellHuntWindow(QMainWindow):
         self.setWindowTitle(f"{APP_NAME}  •  v{APP_VERSION}")
         self.resize(1280, 800)
         self.setMinimumSize(980, 640)
+        self.setToolTip("ShellHunt performs read-only static analysis of supported script files.")
         self.results: list[FileResult] = []
+        self.visible_results: list[FileResult] = []
         self.scan_root: Path | None = None
         self.rules_path: Path | None = None
         self.thread: QThread | None = None
@@ -112,10 +114,12 @@ class ShellHuntWindow(QMainWindow):
         self.dashboard_nav = QPushButton("▦   Overview")
         self.scan_nav = QPushButton("⌕   File Scanner")
         self.results_nav = QPushButton("▤   Findings")
+        self.help_nav = QPushButton("ⓘ   How to use")
         self.dashboard_nav.clicked.connect(lambda: self.pages.setCurrentIndex(0))
         self.scan_nav.clicked.connect(lambda: self.pages.setCurrentIndex(1))
         self.results_nav.clicked.connect(lambda: self.pages.setCurrentIndex(2))
-        for button in (self.dashboard_nav, self.scan_nav, self.results_nav):
+        self.help_nav.clicked.connect(self.show_help)
+        for button in (self.dashboard_nav, self.scan_nav, self.results_nav, self.help_nav):
             button.setMinimumHeight(42)
             button.setStyleSheet("text-align:left; padding-left:14px;")
             side.addWidget(button)
@@ -202,6 +206,7 @@ class ShellHuntWindow(QMainWindow):
         info_layout.addWidget(QLabel("• Read-only scanning — source files are not changed."))
         info_layout.addWidget(QLabel("• Scanned content is never executed."))
         info_layout.addWidget(QLabel("• Findings are heuristic indicators, not proof of compromise."))
+        layout.addWidget(QLabel("• High / Medium / Low are triage priorities, not malware probabilities."))
         layout.addWidget(info)
         layout.addStretch()
         return page
@@ -217,6 +222,7 @@ class ShellHuntWindow(QMainWindow):
         self.selected_path = QLabel("No folder selected")
         self.selected_path.setWordWrap(True)
         self.selected_path.setObjectName("Muted")
+        panel_layout.addWidget(QLabel("1. Select the folder that contains the files you are authorized to inspect."))
         panel_layout.addWidget(self.selected_path)
         controls = QHBoxLayout()
         self.choose_button = QPushButton("Browse folder")
@@ -225,6 +231,7 @@ class ShellHuntWindow(QMainWindow):
         self.scan_button.setObjectName("Primary")
         self.scan_button.clicked.connect(self.start_scan)
         self.rules_button = QPushButton("Load custom rules")
+        self.rules_button.setToolTip("Optional: load a JSON file containing your own detection rules.")
         self.rules_button.clicked.connect(self.choose_rules)
         controls.addWidget(self.choose_button)
         controls.addWidget(self.scan_button)
@@ -238,6 +245,7 @@ class ShellHuntWindow(QMainWindow):
         self.scan_status = QLabel("Ready to scan")
         self.scan_status.setObjectName("Muted")
         panel_layout.addWidget(self.scan_status)
+        panel_layout.addWidget(QLabel("ShellHunt reads supported script files only. It does not run, edit, or delete them."))
         layout.addWidget(panel)
         layout.addStretch()
         return page
@@ -252,14 +260,25 @@ class ShellHuntWindow(QMainWindow):
         self.filter_box = QComboBox()
         self.filter_box.addItems(["All risk levels", "High", "Medium", "Low", "No indicators"])
         self.filter_box.currentTextChanged.connect(self.populate_table)
+        self.filter_box.setToolTip("Show results by risk level.")
         header.addWidget(self.filter_box)
         export = QPushButton("Export reports")
         export.clicked.connect(self.export_reports)
         header.addWidget(export)
         layout.addLayout(header)
+        self.search_box = QLineEdit()
+        self.search_box.setPlaceholderText("Search by file name, finding, or evidence…")
+        self.search_box.setClearButtonEnabled(True)
+        self.search_box.textChanged.connect(self.populate_table)
+        layout.addWidget(self.search_box)
+        self.results_hint = QLabel("Tip: double-click a row to inspect the detection evidence and line number.")
+        self.results_hint.setObjectName("Muted")
+        layout.addWidget(self.results_hint)
         self.findings_table = QTableWidget(0, 5)
         self.findings_table.setHorizontalHeaderLabels(["File", "Risk", "Score", "Findings", "SHA-256"])
         self.findings_table.setAlternatingRowColors(True)
+        self.findings_table.setWordWrap(True)
+        self.findings_table.setToolTip("Double-click any result to view its detection details.")
         self.findings_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.findings_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.findings_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
@@ -354,6 +373,11 @@ class ShellHuntWindow(QMainWindow):
             visible = self.results
         else:
             visible = [r for r in self.results if r.risk == selected]
+        query = self.search_box.text().strip().casefold() if hasattr(self, "search_box") else ""
+        if query:
+            visible = [r for r in visible if query in r.path.casefold() or query in (r.error or "").casefold() or any(query in (f.category + " " + f.description + " " + f.evidence).casefold() for f in r.findings)]
+        self.visible_results = visible
+        self.results_hint.setText(f"Showing {len(visible)} of {len(self.results)} scanned files • Double-click a row for evidence and line numbers.")
         self.findings_table.setRowCount(len(visible))
         for row, result in enumerate(visible):
             findings = "; ".join(f"{f.category}: {f.description}" for f in result.findings) or (result.error or "No indicators")
@@ -400,6 +424,9 @@ class ShellHuntWindow(QMainWindow):
             QMessageBox.information(self, "Reports exported", f"Reports saved:\n{target.with_suffix('.json')}\n{target.with_suffix('.txt')}\n{target.with_suffix('.html')}")
         except Exception as exc:
             QMessageBox.critical(self, "Export failed", str(exc))
+
+    def show_help(self):
+        QMessageBox.information(self, "How to use ShellHunt", "1. Open File Scanner and choose a folder you own or are authorized to assess.\\n\\n2. (Optional) Load a custom JSON rules file. Built-in rules work without this step.\\n\\n3. Select Start scan and wait for completion. Scanning runs in the background.\\n\\n4. Open Findings. Use the risk filter or search box to narrow results. Double-click a row to read evidence.\\n\\n5. Select Export reports to save JSON, TXT and HTML copies.\\n\\nRisk guide: High = review first; Medium = investigate; Low = lower-priority indicator. A score is a triage heuristic, not a malware verdict. No indicators does not guarantee a file is safe.")
 
     def show_about(self):
         QMessageBox.about(self, "About ShellHunt", f"{APP_NAME} v{APP_VERSION}\n\nDefensive static-analysis desktop interface.\nScanned files are not executed or modified.")
