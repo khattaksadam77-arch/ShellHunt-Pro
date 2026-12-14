@@ -1,41 +1,83 @@
-# ShellHunt
+# ShellHunt v2.0.0
 
-ShellHunt is a Python-based defensive static-analysis utility for reviewing suspicious files and identifying potentially risky code patterns without executing the scanned content.
+**Defensive static-analysis and web-root triage tool.** ShellHunt inspects supported server-side and script files for suspicious indicators without executing or modifying the scanned content.
 
-## Features
-
-- Static inspection of files and directories.
-- Indicators for dangerous function usage and suspicious code patterns.
-- Base64 and entropy-related signals.
-- Obfuscation-oriented indicators.
-- Text and JSON report output.
-- Sample lab webroot fixtures and unit tests.
+## Highlights
+- Heuristic detection for command-execution, code-evaluation, file-writing, encoded-blob and obfuscation indicators.
+- Evidence snippets and line numbers for content matches.
+- SHA-256 file fingerprints in scan results.
+- Validated, user-editable JSON detection rules.
+- Baseline creation and comparison to identify added, modified and removed files.
+- JSON, readable TXT and standalone HTML reports.
+- File-size limits, directory exclusions, and null-byte binary-file checks.
+- Python standard library only; no third-party dependencies.
 
 ## Requirements
-
-- Python 3.10 or newer
-- No third-party Python dependencies
+- Python 3.10+
+- Windows, Linux or macOS
 
 ## Quick start
 
-```bash
-python3 shellhunt.py --help
+Windows PowerShell:
+```powershell
+py -m unittest discover -s tests -v
+py shellhunt.py --root .\lab_webroot --out .\reports\scan
 ```
 
-Run the test suite:
-
+Linux/macOS:
 ```bash
 python3 -m unittest discover -s tests -v
+python3 shellhunt.py --root ./lab_webroot --out ./reports/scan
 ```
 
-## Safety
+The default command writes JSON, TXT and HTML reports under the selected output prefix.
 
-ShellHunt performs static inspection. It is intended for defensive review and lab use. Do not execute suspicious samples. Treat findings as indicators for manual investigation, not as a definitive malware verdict.
+## CLI options
 
-## Repository contents
+| Option | Purpose |
+|---|---|
+| `--root` | Required directory to scan |
+| `--out` | Output path prefix |
+| `--rules` | Load a custom JSON rules file |
+| `--recent-days` | Recent-modification signal window |
+| `--max-file-size` | Maximum bytes read per file |
+| `--exclude-dir` | Exclude a directory name; repeat to add more |
+| `--save-baseline` | Save a SHA-256 baseline JSON file |
+| `--compare-baseline` | Compare current scan with a saved baseline |
+| `--no-html` | Skip HTML report generation |
 
-The original project archive is included as `ShellHunt_v1.0.zip`. Extract it to access the source package, sample fixtures, reports, and tests.
+Examples:
+```bash
+python3 shellhunt.py --root ./lab_webroot --rules ./rules.json --out ./reports/custom
+python3 shellhunt.py --root /var/www/html --save-baseline ./baseline.json
+python3 shellhunt.py --root /var/www/html --compare-baseline ./baseline.json
+python3 shellhunt.py --root /var/www/html --exclude-dir vendor --exclude-dir node_modules
+```
+
+## Custom rules
+The included `rules.json` supports `extensions`, `watch_directories`, `weights`, `patterns` (Python regular expressions), and `base64` settings (`min_length`, `entropy_threshold`). Invalid JSON, malformed values and invalid regular expressions stop the scan with an actionable error. Omitted settings use built-in defaults.
+
+## Detection and scoring
+A category contributes at most once to a file score; scores are capped at 100. Default labels are Low (0–29), Medium (30–59) and High (60–100). These are triage heuristics, not calibrated malware probabilities.
+
+| Category | Weight |
+|---|---:|
+| Command execution | 25 |
+| Code evaluation | 20 |
+| File writing | 12 |
+| Encoded blob | 18 |
+| Obfuscation | 18 |
+| Hidden filename | 8 |
+| Unusual location | 8 |
+| Recently modified | 5 |
+
+## Safety and limitations
+- Scanning is read-only: ShellHunt does not execute, delete, quarantine or rewrite scanned files.
+- Only files with configured extensions are inspected; symlink files are skipped.
+- Findings are indicators, not proof of compromise. Legitimate applications may use flagged APIs.
+- Static heuristics can produce false positives and false negatives; review context manually.
+- Baselines are integrity snapshots, not trusted proof by themselves. Store baseline files separately and protect them.
+- Use only on systems and directories you own or are authorized to assess.
 
 ## License
-
-No license file was included in the supplied archive. All rights are reserved by the respective copyright holder unless a license is added.
+No license was supplied with the original project. No open-source license is implied. Add a license only after confirming the rights holder's preferred terms.
