@@ -81,3 +81,26 @@ A category contributes at most once to a file score; scores are capped at 100. D
 
 ## License
 No license was supplied with the original project. No open-source license is implied. Add a license only after confirming the rights holder's preferred terms.
+
+
+## Desktop GUI (ShellHunt Desktop)
+
+The optional PySide6 desktop interface uses the same scanner and report engine as the CLI.
+
+### Install and launch
+
+Windows PowerShell:
+```powershell
+py -m pip install -r requirements-gui.txt
+py shellhunt_gui.py
+```
+
+Linux:
+```bash
+python3 -m pip install -r requirements-gui.txt
+python3 shellhunt_gui.py
+```
+
+The GUI provides a security overview, folder selection, background scanning, custom JSON rules, risk filtering, finding details, and JSON/TXT/HTML report export. The desktop interface is an optional dependency; the CLI continues to work without PySide6.
+
+**Safety:** scans remain read-only and never execute scanned files. Findings are heuristic indicators and require manual review.
