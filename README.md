@@ -1,4 +1,4 @@
-# ShellHunt v2.0.0
+# ShellHunt v2.2.0
 
 **Defensive static-analysis and web-root triage tool.** ShellHunt inspects supported server-side and script files for suspicious indicators without executing or modifying the scanned content.
 
@@ -66,7 +66,7 @@ A category contributes at most once to a file score; scores are capped at 100. D
 | Code evaluation | 20 |
 | File writing | 12 |
 | Encoded blob | 18 |
-| Obfuscation | 18 |
+| Obfuscation | 18 |\n| Payload decoding | 15 |\n| Remote fetch / network access | 12 |\n| Request-controlled input | 10 |\n| Dynamic file inclusion | 18 |
 | Hidden filename | 8 |
 | Unusual location | 8 |
 | Recently modified | 5 |
@@ -92,15 +92,22 @@ The optional PySide6 desktop interface uses the same scanner and report engine a
 Windows PowerShell:
 ```powershell
 py -m pip install -r requirements-gui.txt
-py shellhunt_gui.py
+py launch_shellhunt_gui.bat
 ```
 
 Linux:
 ```bash
 python3 -m pip install -r requirements-gui.txt
-python3 shellhunt_gui.py
+bash launch_shellhunt_gui.sh
 ```
 
-The GUI provides a security overview, folder selection, background scanning with per-file progress, a safe Stop scan control, custom JSON rules, risk filtering, finding details, and JSON/TXT/HTML report export. Stop scan completes the current file operation and retains partial results. The desktop interface is an optional dependency; the CLI continues to work without PySide6.
+The GUI provides a security overview, folder selection, background scanning with per-file progress, a safe Stop scan control, custom JSON rules, risk filtering, finding details, and JSON/TXT/HTML report export. Stop scan completes the current file operation and retains partial results. Use the supplied Windows or Linux launcher for clearer dependency checks and startup errors. The desktop interface is an optional dependency; the CLI continues to work without PySide6.
 
 **Safety:** scans remain read-only and never execute scanned files. Findings are heuristic indicators and require manual review.
+
+
+### GUI startup troubleshooting
+- Windows: double-click `launch_shellhunt_gui.bat` or run it from PowerShell to keep error messages visible.
+- Linux: run `bash launch_shellhunt_gui.sh`. If PySide6 is missing, the launcher prints the exact install command.
+- For a manual launch, run from the repository root so the `shellhunt` package can be imported.
+- If the window still fails, copy the full terminal error output when reporting the issue.
