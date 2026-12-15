@@ -29,3 +29,7 @@ python -m unittest discover -s tests -v
 ## Pull requests
 
 Use a focused branch and provide a concise summary, rationale, tests run, supported Python versions and any user-facing documentation changes. Never include real malware samples, secrets, credentials or private customer data in test fixtures.
+
+## Licensing and ownership
+
+The ShellHunt-Pro project is distributed under the MIT License; see the root `LICENSE` file. Before submitting a contribution, ensure you have the right to submit the code and that it does not contain third-party material, secrets, or code copied without permission. By submitting a pull request for inclusion in this project, you confirm that you have the necessary rights to contribute the work for distribution under the project's MIT License. You retain copyright in your original contribution; the project license grants downstream users the permissions stated in the MIT License. Third-party dependencies remain under their own licenses.
