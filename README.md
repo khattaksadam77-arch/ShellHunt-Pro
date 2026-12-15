@@ -1,113 +1,154 @@
-# ShellHunt v2.2.0
+# ShellHunt-Pro v3.0.0
 
-**Defensive static-analysis and web-root triage tool.** ShellHunt inspects supported server-side and script files for suspicious indicators without executing or modifying the scanned content.
+**Defensive web-shell and suspicious script static analysis for Windows, Linux and macOS.**
 
-## Highlights
-- Heuristic detection for command-execution, code-evaluation, file-writing, encoded-blob and obfuscation indicators.
-- Evidence snippets and line numbers for content matches.
-- SHA-256 file fingerprints in scan results.
-- Validated, user-editable JSON detection rules.
-- Baseline creation and comparison to identify added, modified and removed files.
-- JSON, readable TXT and standalone HTML reports.
-- File-size limits, directory exclusions, and null-byte binary-file checks.
-- Python standard library only; no third-party dependencies.
+ShellHunt recursively inspects supported files for suspicious indicators. It is designed for authorized defensive triage: scanned content is read as data and is never executed, edited, deleted or quarantined.
+
+[![Tests](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml)
+
+## What is new in v3.0.0
+
+- Desktop dashboard now shows Low, Medium and High risk counts.
+- Keyboard shortcuts: **Ctrl+O** select folder, **Ctrl+E** export reports, **F1** open the in-app user guide.
+- Expanded in-app help with a beginner-friendly scan and review workflow.
+- Dedicated installation, user, security and contribution documentation.
+- CLI, desktop GUI and generated reports share version **3.0.0**.
+
+## Features
+
+- Desktop GUI built with optional PySide6; CLI remains dependency-light.
+- Recursive scan of supported server-side and script files.
+- Heuristic indicators for command execution, code evaluation, file writing, payload decoding, remote fetch/network access, request-controlled input, dynamic inclusion, Base64-like blobs and obfuscation.
+- Line-numbered evidence snippets and SHA-256 fingerprints.
+- Weighted triage score with Low / Medium / High labels.
+- Search and severity filtering in the GUI.
+- Background scanning, per-file progress and cooperative Stop scan.
+- User-editable JSON rules with validation.
+- JSON, TXT and standalone HTML reports.
+- Baseline creation and comparison in the CLI.
+- Read-only scanning; files are never run or modified.
 
 ## Requirements
-- Python 3.10+
-- Windows, Linux or macOS
 
-## Quick start
-
-Windows PowerShell:
-```powershell
-py -m unittest discover -s tests -v
-py shellhunt.py --root .\lab_webroot --out .\reports\scan
-```
-
-Linux/macOS:
-```bash
-python3 -m unittest discover -s tests -v
-python3 shellhunt.py --root ./lab_webroot --out ./reports/scan
-```
-
-The default command writes JSON, TXT and HTML reports under the selected output prefix.
-
-## CLI options
-
-| Option | Purpose |
+| Component | Requirement |
 |---|---|
-| `--root` | Required directory to scan |
-| `--out` | Output path prefix |
-| `--rules` | Load a custom JSON rules file |
-| `--recent-days` | Recent-modification signal window |
-| `--max-file-size` | Maximum bytes read per file |
-| `--exclude-dir` | Exclude a directory name; repeat to add more |
-| `--save-baseline` | Save a SHA-256 baseline JSON file |
-| `--compare-baseline` | Compare current scan with a saved baseline |
-| `--no-html` | Skip HTML report generation |
+| Operating system | Windows 10/11, modern Linux (including Kali), or macOS |
+| Python | Python 3.10 or newer |
+| CLI | Python standard library only; no third-party packages |
+| Desktop GUI | PySide6, installed from `requirements-gui.txt` |
+| Disk/network | Internet connection for the first GUI dependency installation; enough disk space for Python and PySide6 |
 
-Examples:
-```bash
-python3 shellhunt.py --root ./lab_webroot --rules ./rules.json --out ./reports/custom
-python3 shellhunt.py --root /var/www/html --save-baseline ./baseline.json
-python3 shellhunt.py --root /var/www/html --compare-baseline ./baseline.json
-python3 shellhunt.py --root /var/www/html --exclude-dir vendor --exclude-dir node_modules
-```
+Use a 64-bit Python installation where available. On Windows, install Python from [python.org](https://www.python.org/downloads/) and enable **Add Python to PATH** in the installer. On Linux, use the distribution's Python 3 and venv packages.
 
-## Custom rules
-The included `rules.json` supports `extensions`, `watch_directories`, `weights`, `patterns` (Python regular expressions), and `base64` settings (`min_length`, `entropy_threshold`). Invalid JSON, malformed values and invalid regular expressions stop the scan with an actionable error. Omitted settings use built-in defaults.
+## Quick installation — Windows
 
-## Detection and scoring
-A category contributes at most once to a file score; scores are capped at 100. Default labels are Low (0–29), Medium (30–59) and High (60–100). These are triage heuristics, not calibrated malware probabilities.
+1. Open this repository and select **Code → Download ZIP**, or clone it with Git.
+2. Extract the ZIP into a normal folder, for example `C:\Tools\ShellHunt-Pro`.
+3. Open the extracted folder.
+4. Double-click **`launch_shellhunt_gui.bat`**.
+5. On first launch, the script checks for PySide6 and installs the optional GUI dependency if needed. Allow it to finish; the desktop window should then open.
 
-| Category | Weight |
-|---|---:|
-| Command execution | 25 |
-| Code evaluation | 20 |
-| File writing | 12 |
-| Encoded blob | 18 |
-| Obfuscation | 18 |\n| Payload decoding | 15 |\n| Remote fetch / network access | 12 |\n| Request-controlled input | 10 |\n| Dynamic file inclusion | 18 |
-| Hidden filename | 8 |
-| Unusual location | 8 |
-| Recently modified | 5 |
+Manual installation from PowerShell in the project folder:
 
-## Safety and limitations
-- Scanning is read-only: ShellHunt does not execute, delete, quarantine or rewrite scanned files.
-- Only files with configured extensions are inspected; symlink files are skipped.
-- Findings are indicators, not proof of compromise. Legitimate applications may use flagged APIs.
-- Static heuristics can produce false positives and false negatives; review context manually.
-- Baselines are integrity snapshots, not trusted proof by themselves. Store baseline files separately and protect them.
-- Use only on systems and directories you own or are authorized to assess.
-
-## License
-No license was supplied with the original project. No open-source license is implied. Add a license only after confirming the rights holder's preferred terms.
-
-
-## Desktop GUI (ShellHunt Desktop)
-
-The optional PySide6 desktop interface uses the same scanner and report engine as the CLI.
-
-### Install and launch
-
-Windows PowerShell:
 ```powershell
+py --version
 py -m pip install -r requirements-gui.txt
-py launch_shellhunt_gui.bat
+py shellhunt_gui.py
 ```
 
-Linux:
+If the `py` command is unavailable, use `python` instead. For CLI-only use, no PySide6 installation is required.
+
+## Quick installation — Linux / Kali
+
 ```bash
-python3 -m pip install -r requirements-gui.txt
+git clone https://github.com/khattaksadam77-arch/ShellHunt-Pro.git
+cd ShellHunt-Pro
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-gui.txt
 bash launch_shellhunt_gui.sh
 ```
 
-The GUI provides a security overview, folder selection, background scanning with per-file progress, a safe Stop scan control, custom JSON rules, risk filtering, finding details, and JSON/TXT/HTML report export. Stop scan completes the current file operation and retains partial results. Use the supplied Windows or Linux launcher for clearer dependency checks and startup errors. The desktop interface is an optional dependency; the CLI continues to work without PySide6.
+If venv support is missing, install your distribution's Python venv package first. For CLI-only use, skip the PySide6 installation and run `python3 shellhunt.py --help`.
 
-**Safety:** scans remain read-only and never execute scanned files. Findings are heuristic indicators and require manual review.
+## How to use the desktop GUI
 
+1. **Overview:** review the dashboard and select a scan folder.
+2. **File Scanner:** choose **Browse folder** and select a web root, project directory or test folder you own or are authorized to assess.
+3. **Custom rules (optional):** select **Load custom rules** and choose a valid JSON rules file. Built-in rules work without custom rules.
+4. **Start scan:** press **Start scan**. Progress is shown while scanning runs in the background. **Stop scan** safely requests cancellation between file operations; completed partial results remain reviewable.
+5. **Findings:** inspect the file path, risk label, score, indicators and SHA-256 prefix. Use the risk dropdown and search box to filter. Double-click a row to view line numbers and evidence.
+6. **Export:** choose **Export reports** to save JSON, TXT and HTML report files.
 
-### GUI startup troubleshooting
-- Windows: double-click `launch_shellhunt_gui.bat` or run it from PowerShell to keep error messages visible.
-- Linux: run `bash launch_shellhunt_gui.sh`. If PySide6 is missing, the launcher prints the exact install command.
-- For a manual launch, run from the repository root so the `shellhunt` package can be imported.
-- If the window still fails, copy the full terminal error output when reporting the issue.
+Keyboard shortcuts: **Ctrl+O** select a folder, **Ctrl+E** export reports, **F1** open the quick guide. The in-app Help menu also contains About.
+
+### Understanding risk scores
+
+- **High (60–100):** prioritize manual review.
+- **Medium (30–59):** investigate the file and its application context.
+- **Low (1–29):** lower-priority indicator; review when relevant.
+- **Zero:** no configured indicator was found by this scan.
+
+These are heuristic triage priorities, not malware probabilities. A high score is not proof of compromise, and a zero score does not prove a file is safe. Legitimate applications can use APIs that also appear in malicious scripts.
+
+## CLI usage
+
+The CLI uses only the Python standard library.
+
+```powershell
+py shellhunt.py --help
+py shellhunt.py --root .\lab_webroot --out .\reports\sample
+```
+
+Linux/macOS:
+
+```bash
+python3 shellhunt.py --help
+python3 shellhunt.py --root ./lab_webroot --out ./reports/sample
+```
+
+The output prefix generates JSON, TXT and HTML reports (unless HTML is disabled). Use `--help` for all available options, including custom rules, exclusions, file-size limits and baseline workflows.
+
+## Detection coverage
+
+| Indicator family | Examples of patterns |
+|---|---|
+| Command execution | shell / process execution APIs |
+| Code evaluation | eval-like dynamic evaluation |
+| File writing | write and upload APIs |
+| Payload decoding | Base64 / compression / string decoding functions |
+| Remote fetch | cURL, socket and remote URL fetch patterns |
+| Request input | PHP request-controlled superglobals |
+| Dynamic inclusion | variable-based include / require |
+| Obfuscation | encoded blobs, concatenation and character-code chains |
+| Context signals | hidden names, watched directories, recent modification |
+
+Detection is pattern-based and limited to configured extensions. It does not emulate a runtime, unpack every payload, or replace endpoint protection, malware analysis or incident response.
+
+## Supported file extensions
+
+The built-in scanner currently inspects: `.php`, `.phtml`, `.php3`, `.php4`, `.php5`, `.asp`, `.aspx`, `.ashx`, `.asmx`, `.jsp`, `.jspx`, `.js`, `.py`, `.pl`, `.cgi`, `.sh` and `.ps1`. Custom rules can change the extension list.
+
+## Documentation
+
+- [Installation guide](INSTALL.md)
+- [Full user guide](USER_GUIDE.md)
+- [Security policy and safe-use notes](SECURITY.md)
+- [Contributing guide](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions runs the core test suite across Python 3.10–3.13 and performs an offscreen GUI startup smoke test.
+
+## Responsible use
+
+Use ShellHunt only on systems and directories you own or have explicit permission to assess. Scan reports can contain sensitive paths and code snippets; protect them accordingly. ShellHunt is a defensive triage aid and is provided without a guarantee that every malicious file will be detected.
+
+## License
+
+No open-source license is currently included in this repository. Until a license is added by the project owner, do not assume that the code is available for unrestricted reuse, redistribution or modification.
