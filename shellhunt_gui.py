@@ -112,6 +112,7 @@ class ShellHuntWindow(QMainWindow):
         self.thread: QThread | None = None
         self.worker: ScanWorker | None = None
         self.cancel_event: Event | None = None
+        self.chart_animations = []
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -203,7 +204,11 @@ class ShellHuntWindow(QMainWindow):
         self.card_high = MetricCard("High risk")
         self.card_medium = MetricCard("Medium risk")
         self.card_low = MetricCard("Low risk")
-        for card in (self.card_scanned, self.card_flagged, self.card_high, self.card_medium, self.card_low):
+        for card, accent in zip(
+            (self.card_scanned, self.card_flagged, self.card_high, self.card_medium, self.card_low),
+            ("#16a5ff", "#ff9f43", "#ff405d", "#ffb020", "#10d89a"),
+        ):
+            card.setStyleSheet("QFrame#MetricCard { border-top: 3px solid " + accent + "; }")
             cards.addWidget(card)
         layout.addLayout(cards)
 
@@ -464,7 +469,19 @@ class ShellHuntWindow(QMainWindow):
         self.worker = None
         self.cancel_event = None
 
+    def _animate_chart_bar(self, bar, value):
+        animation = QPropertyAnimation(bar, b"value", self)
+        animation.setDuration(520)
+        animation.setStartValue(bar.value())
+        animation.setEndValue(value)
+        animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+        animation.start()
+        self.chart_animations.append(animation)
+
     def refresh_summary(self):
+        for animation in self.chart_animations:
+            animation.stop()
+        self.chart_animations.clear()
         flagged = [r for r in self.results if r.score > 0]
         self.card_scanned.set_value(len(self.results))
         self.card_flagged.set_value(len(flagged))
@@ -475,7 +492,7 @@ class ShellHuntWindow(QMainWindow):
         risk_max = max(1, len(flagged))
         for name, (bar, count) in self.risk_bars.items():
             count.setText(str(risk_counts[name]))
-            bar.setValue(int(100 * risk_counts[name] / risk_max))
+            self._animate_chart_bar(bar, int(100 * risk_counts[name] / risk_max))
         category_counts = {}
         for result in flagged:
             for finding in result.findings:
@@ -487,11 +504,11 @@ class ShellHuntWindow(QMainWindow):
                 label, value = top_categories[index]
                 name.setText(label.replace("_", " ").title()[:20])
                 count.setText(str(value))
-                bar.setValue(int(100 * value / category_max))
+                self._animate_chart_bar(bar, int(100 * value / category_max))
             else:
                 name.setText("No category data")
                 count.setText("0")
-                bar.setValue(0)
+                self._animate_chart_bar(bar, 0)
 
     def populate_table(self):
         if not hasattr(self, "findings_table"):
