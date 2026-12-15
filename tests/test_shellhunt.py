@@ -58,10 +58,14 @@ class ShellHuntTests(unittest.TestCase):
  def test_html_report_escapes_untrusted_file_names(self):
   with tempfile.TemporaryDirectory() as temp:
    root=Path(temp)
-   (root/"<script>.php").write_text("safe")
+   (root/"safe.php").write_text("safe")
+   report=build_report(root,scan_directory(root))
+   # Simulate a hostile filename supplied by untrusted report data. Windows
+   # cannot create a real file containing angle brackets in its name.
+   report["results"][0]["path"]="<script>.php"
    target=root/"report.html"
-   write_html_report(build_report(root,scan_directory(root)),target)
-   rendered=target.read_text()
+   write_html_report(report,target)
+   rendered=target.read_text(encoding="utf-8")
    self.assertNotIn("<script>.php",rendered)
    self.assertIn("&lt;script&gt;.php",rendered)
 
