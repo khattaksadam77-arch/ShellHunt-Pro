@@ -16,3 +16,10 @@
 - Ranked TXT and JSON reports.
 - Harmless lab fixtures and unit tests.
 - Read-only scanning; no file execution or modification.
+
+
+## Unreleased — GUI usability and scan control
+- Added per-file scan progress reporting to the scanner API.
+- Added cooperative cancellation checks that stop safely between files.
+- Added a Stop scan control and partial-results review to the desktop GUI.
+- Added regression tests for progress callbacks and cancellation.
