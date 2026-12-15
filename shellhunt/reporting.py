@@ -6,7 +6,7 @@ from .scanner import FileResult
 
 def build_report(root:Path,results:list[FileResult],changes:dict|None=None)->dict:
  suspects=[x for x in results if x.score>0]
- return {"tool":"ShellHunt","version":"2.0.0","generated_utc":datetime.now(timezone.utc).isoformat(timespec="seconds"),"scan_root":str(root.resolve()),"summary":{"files_scanned":len(results),"files_with_indicators":len(suspects),"high":sum(x.risk=="High" for x in suspects),"medium":sum(x.risk=="Medium" for x in suspects),"low":sum(x.risk=="Low" for x in suspects),"read_or_skip_errors":sum(x.error is not None for x in results)},"baseline_changes":changes,"results":[x.to_dict() for x in results],"notice":"Indicators are heuristic evidence, not proof of compromise. Review findings manually."}
+ return {"tool":"ShellHunt","version":"2.2.0","generated_utc":datetime.now(timezone.utc).isoformat(timespec="seconds"),"scan_root":str(root.resolve()),"summary":{"files_scanned":len(results),"files_with_indicators":len(suspects),"high":sum(x.risk=="High" for x in suspects),"medium":sum(x.risk=="Medium" for x in suspects),"low":sum(x.risk=="Low" for x in suspects),"read_or_skip_errors":sum(x.error is not None for x in results)},"baseline_changes":changes,"results":[x.to_dict() for x in results],"notice":"Indicators are heuristic evidence, not proof of compromise. Review findings manually."}
 
 def write_json_report(report:dict,destination:Path)->None:
  destination.parent.mkdir(parents=True,exist_ok=True)
