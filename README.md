@@ -151,4 +151,8 @@ Use ShellHunt only on systems and directories you own or have explicit permissio
 
 ## License
 
-No open-source license is currently included in this repository. Until a license is added by the project owner, do not assume that the code is available for unrestricted reuse, redistribution or modification.
+ShellHunt-Pro is licensed under the **MIT License**. Copyright © 2026 Zohaib Anwar. You may use, copy, modify, distribute, sublicense and sell copies of the project, provided that the copyright and permission notice are included with substantial copies or portions. The software is provided “AS IS”, without warranty. See the [LICENSE](LICENSE) file for the complete terms.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+**Third-party dependency:** The optional desktop GUI uses PySide6, which is distributed under its own Qt for Python licensing terms. The MIT license in this repository applies to ShellHunt-Pro project code; it does not replace or relicense PySide6 or other third-party components. Review dependency terms before redistributing a bundled application.
