@@ -1,0 +1,54 @@
+# Download ShellHunt-Pro
+
+**ShellHunt Desktop — Windows installer and source distribution**
+
+ShellHunt-Pro is a defensive, read-only static-analysis tool for identifying suspicious web-shell and script indicators. Scanned files are treated as data and are never executed or modified.
+
+## Windows desktop installer
+
+**Latest stable version:** 3.1.0  
+**Platform:** Windows 10/11, 64-bit  
+**Package:** `ShellHunt-Setup-3.1.0-Windows-x64.exe`
+
+### Download
+
+[**Open the GitHub Releases page**](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases)
+
+When a stable release is published, download the `.exe` asset named above from its **Assets** section. Do not use the source-code ZIP as the Windows installer.
+
+> Note: GitHub Actions build artifacts are temporary and expire. The Releases page is the permanent distribution location. If no release asset is listed yet, the installer has not been published as a permanent download.
+
+### Install
+
+1. Download the Windows x64 `.exe` from the Releases page.
+2. Optionally verify its SHA-256 checksum against the value published with that release.
+3. Run the installer and follow the setup wizard.
+4. Use the Start Menu entry or optional Desktop shortcut to launch ShellHunt Desktop.
+5. To remove it, use **Windows Settings → Apps → Installed apps**.
+
+The installer bundles the Python and GUI runtime; a separate Python installation is not required for end users. Windows SmartScreen may show an unrecognized-publisher warning because the installer is not code-signed. Only run installers downloaded from this official repository.
+
+## Source code
+
+- [GitHub repository](https://github.com/khattaksadam77-arch/ShellHunt-Pro)
+- [Download source ZIP](https://github.com/khattaksadam77-arch/ShellHunt-Pro/archive/refs/heads/main.zip)
+- [Full installation guide](INSTALL.md)
+- [User guide](USER_GUIDE.md)
+- [MIT License](LICENSE)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+## Requirements
+
+| Distribution | Requirement |
+|---|---|
+| Windows installer | Windows 10/11 x64; no separate Python required |
+| Windows source / GUI | Python 3.10+ and PySide6 |
+| Linux / Kali GUI | Python 3.10+, venv and PySide6 |
+| CLI | Python 3.10+; standard library only |
+
+## Verify and use safely
+
+ShellHunt is a heuristic triage aid, not a malware verdict. Review findings manually and only scan systems or files you own or are authorized to assess. Reports may contain sensitive paths and code snippets; store them securely.
+
+**Publisher:** Zohaib Anwar  
+**License:** MIT for ShellHunt-Pro project code. Third-party components retain their own licenses.
