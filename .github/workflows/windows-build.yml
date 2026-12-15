@@ -1,0 +1,59 @@
+name: Windows desktop build
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install GUI and build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-gui.txt -r requirements-build.txt
+
+      - name: Run core tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Audit installed Python dependency licenses
+        run: |
+          python scripts/audit_licenses.py | Tee-Object -FilePath dependency-license-audit.txt
+        shell: pwsh
+
+      - name: Build standalone desktop application
+        run: |
+          pyinstaller --noconfirm --clean --windowed --name ShellHunt --collect-all PySide6 --collect-all shiboken6 shellhunt_gui.py
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build Windows installer
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "installer\ShellHunt.iss"
+        shell: pwsh
+
+      - name: Upload Windows installer and portable application
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShellHunt-Windows-v3.1.0
+          path: |
+            dist/installer/ShellHunt-Setup-3.1.0-Windows-x64.exe
+            dist/ShellHunt/
+            dependency-license-audit.txt
+          if-no-files-found: error
+          retention-days: 30
