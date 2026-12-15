@@ -18,6 +18,7 @@ class GuiStartupSmokeTest(unittest.TestCase):
         window = ShellHuntWindow()
         self.assertIn(APP_VERSION, window.windowTitle())
         self.assertEqual(window.pages.count(), 3)
+        self.assertEqual(window.card_low.value.text(), "0")
         window.close()
 
 if __name__ == "__main__":
