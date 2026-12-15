@@ -348,6 +348,9 @@ class ShellHuntWindow(QMainWindow):
         self.worker.stopped.connect(lambda: self.scan_status.setText("Stopped by user • Partial results are shown below"))
         self.worker.finished.connect(self.thread.quit)
         self.worker.failed.connect(self.thread.quit)
+        self.worker.finished.connect(self.worker.deleteLater)
+        self.worker.failed.connect(self.worker.deleteLater)
+        self.thread.finished.connect(self._thread_cleanup)
         self.thread.finished.connect(self.thread.deleteLater)
         self.thread.start()
 
@@ -385,15 +388,14 @@ class ShellHuntWindow(QMainWindow):
         self.refresh_summary()
         self.populate_table()
         self.pages.setCurrentIndex(2)
-        self.thread = None
-        self.worker = None
-        self.cancel_event = None
 
     def scan_failed(self, message: str):
         self._reset_scan_controls()
         self.scan_status.setText("Scan failed")
         self.statusBar().showMessage("Scan failed")
         QMessageBox.critical(self, "Scan failed", message)
+
+    def _thread_cleanup(self):
         self.thread = None
         self.worker = None
         self.cancel_event = None
