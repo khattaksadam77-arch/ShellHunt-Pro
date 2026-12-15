@@ -22,6 +22,7 @@ jobs:
           mkdir archive source
           unzip -q source.zip -d archive
           cp -a archive/*/. source/
+        working-directory: .
 
       - uses: actions/setup-python@v5
         with:
