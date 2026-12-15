@@ -5,20 +5,30 @@ import sys
 from pathlib import Path
 from threading import Event
 
-from PySide6.QtCore import QObject, QThread, Signal, Qt
-from PySide6.QtGui import QAction, QFont
-from PySide6.QtWidgets import (
-    QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
-    QMainWindow, QMessageBox, QPushButton, QProgressBar, QStackedWidget,
-    QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox, QLineEdit
-)
+try:
+    from PySide6.QtCore import QObject, QThread, Signal, Qt
+    from PySide6.QtGui import QAction, QFont
+    from PySide6.QtWidgets import (
+        QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
+        QMainWindow, QMessageBox, QPushButton, QProgressBar, QStackedWidget,
+        QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox, QLineEdit
+    )
+except ModuleNotFoundError as exc:
+    if exc.name and exc.name.startswith("PySide6"):
+        print(
+            "ShellHunt GUI dependency is missing. Install it with: "
+            "python -m pip install -r requirements-gui.txt",
+            file=sys.stderr,
+        )
+        raise SystemExit(1) from exc
+    raise
 
 from shellhunt.scanner import FileResult, load_rules, scan_directory
 from shellhunt.reporting import build_report, write_html_report, write_json_report, write_text_report
 
 
 APP_NAME = "ShellHunt Desktop"
-APP_VERSION = "2.1.0"
+APP_VERSION = "2.2.0"
 
 
 DARK_STYLE = """
@@ -470,7 +480,7 @@ class ShellHuntWindow(QMainWindow):
             QMessageBox.critical(self, "Export failed", str(exc))
 
     def show_help(self):
-        QMessageBox.information(self, "How to use ShellHunt", "1. Open File Scanner and choose a folder you own or are authorized to assess.\\n\\n2. (Optional) Load a custom JSON rules file. Built-in rules work without this step.\\n\\n3. Select Start scan and wait for completion. Scanning runs in the background.\\n\\n4. Open Findings. Use the risk filter or search box to narrow results. Double-click a row to read evidence.\\n\\n5. Select Export reports to save JSON, TXT and HTML copies.\\n\\nRisk guide: High = review first; Medium = investigate; Low = lower-priority indicator. A score is a triage heuristic, not a malware verdict. No indicators does not guarantee a file is safe.")
+        QMessageBox.information(self, "How to use ShellHunt", "1. Open File Scanner and choose a folder you own or are authorized to assess.\n\n2. (Optional) Load a custom JSON rules file. Built-in rules work without this step.\n\n3. Select Start scan and wait for completion. Scanning runs in the background.\n\n4. Open Findings. Use the risk filter or search box to narrow results. Double-click a row to read evidence.\n\n5. Select Export reports to save JSON, TXT and HTML copies.\n\nRisk guide: High = review first; Medium = investigate; Low = lower-priority indicator. A score is a triage heuristic, not a malware verdict. No indicators does not guarantee a file is safe.")
 
     def show_about(self):
         QMessageBox.about(self, "About ShellHunt", f"{APP_NAME} v{APP_VERSION}\n\nDefensive static-analysis desktop interface.\nScanned files are not executed or modified.")
