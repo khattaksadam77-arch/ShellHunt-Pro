@@ -23,3 +23,10 @@
 - Added cooperative cancellation checks that stop safely between files.
 - Added a Stop scan control and partial-results review to the desktop GUI.
 - Added regression tests for progress callbacks and cancellation.
+
+
+## 2.2.0
+- Added defensive web-shell indicators for payload decoding, remote fetch APIs, request-controlled input and dynamic includes.
+- Added Windows and Linux launchers with dependency checks and visible startup errors.
+- Added clearer missing-PySide6 guidance and synchronized project, GUI and report version numbers.
+- Added GUI startup smoke-test workflow coverage.
