@@ -8,11 +8,15 @@ from typing import Callable, Iterable
 
 DEFAULT_EXTENSIONS={".php",".phtml",".php3",".php4",".php5",".asp",".aspx",".ashx",".asmx",".jsp",".jspx",".js",".py",".pl",".cgi",".sh",".ps1"}
 DEFAULT_WATCH_DIRS={"uploads","upload","tmp","temp","cache","backup"}
-DEFAULT_WEIGHTS={"command_execution":25,"code_evaluation":20,"file_writing":12,"encoded_blob":18,"obfuscation":18,"hidden_name":8,"unusual_location":8,"recently_modified":5}
+DEFAULT_WEIGHTS={"command_execution":25,"code_evaluation":20,"file_writing":12,"encoded_blob":18,"obfuscation":18,"payload_decoding":15,"remote_fetch":12,"request_input":10,"dynamic_include":18,"hidden_name":8,"unusual_location":8,"recently_modified":5}
 DEFAULT_PATTERNS={
  "command_execution":[r"\b(?:shell_exec|exec|system|passthru|popen|proc_open)\s*\(",r"\bRuntime\s*[.+]\s*getRuntime\s*\(\s*\)\s*[.+]\s*exec\s*\(",r"\bProcessBuilder\s*\(",r"\bWScript\s*[.+]\s*Shell\b"],
  "code_evaluation":[r"\beval\s*\(",r"\bassert\s*\(",r"\b(?:ScriptEngine|eval)\b"],
- "file_writing":[r"\b(?:file_put_contents|fwrite|fopen|move_uploaded_file)\s*\(",r"\b(?:FileOutputStream|Files\s*[.+]\s*write)\b"]}
+ "file_writing":[r"\b(?:file_put_contents|fwrite|fopen|move_uploaded_file)\s*\(",r"\b(?:FileOutputStream|Files\s*[.+]\s*write)\b"],
+ "payload_decoding":[r"\b(?:base64_decode|gzinflate|gzuncompress|str_rot13|hex2bin)\s*\("],
+ "remote_fetch":[r"\b(?:curl_exec|curl_init|fsockopen|pfsockopen)\s*\(",r"\bfile_get_contents\s*\(\s*['\"]https?://"],
+ "request_input":[r"\$_(?:GET|POST|REQUEST|COOKIE|FILES)\b"],
+ "dynamic_include":[r"\b(?:include|include_once|require|require_once)\s*\(?\s*\$"]}
 BASE64_CANDIDATE=re.compile(r"(?<![A-Za-z0-9+/=_-])[A-Za-z0-9+/]{80,}={0,2}(?![A-Za-z0-9+/=_-])")
 CONCAT_PATTERN=re.compile(r"""(?:['"][^'"\n]{1,30}['"]\s*[.+]\s*){2,}['"][^'"\n]{1,30}['"]""")
 CHARCODE_PATTERN=re.compile(r"(?:chr|char)\s*\(\s*\d{1,3}\s*\)(?:\s*[.+]\s*(?:chr|char)\s*\(\s*\d{1,3}\s*\)){2,}",re.I)
