@@ -1,4 +1,4 @@
-# ShellHunt-Pro v3.0.0
+# ShellHunt-Pro v3.1.0
 
 **Defensive web-shell and suspicious script static analysis for Windows, Linux and macOS.**
 
@@ -6,13 +6,17 @@ ShellHunt recursively inspects supported files for suspicious indicators. It is 
 
 [![Tests](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml)
 
-## What is new in v3.0.0
+## What is new in v3.1.0
 
 - Desktop dashboard now shows Low, Medium and High risk counts.
 - Keyboard shortcuts: **Ctrl+O** select folder, **Ctrl+E** export reports, **F1** open the in-app user guide.
 - Expanded in-app help with a beginner-friendly scan and review workflow.
 - Dedicated installation, user, security and contribution documentation.
-- CLI, desktop GUI and generated reports share version **3.0.0**.
+- Added colourful risk-distribution and top detection-category charts to the dashboard.
+- Added a subtle startup fade-in animation.
+- Added Windows PyInstaller and Inno Setup build workflow; Windows installer and portable app are published as GitHub Actions artifacts when the workflow succeeds.
+- Added third-party dependency notices and an installed-package license audit helper.
+- CLI, desktop GUI and generated reports share version **3.1.0**.
 
 ## Features
 
@@ -28,6 +32,12 @@ ShellHunt recursively inspects supported files for suspicious indicators. It is 
 - Baseline creation and comparison in the CLI.
 - Read-only scanning; files are never run or modified.
 
+## Desktop preview
+
+![ShellHunt Desktop v3.1 dashboard preview](docs/images/shellhunt-dashboard-v3.1.jpg)
+
+*Promotional UI concept preview. The actual interface and displayed scan data may differ; dashboard counts in this illustration are sample values.*
+
 ## Requirements
 
 | Component | Requirement |
@@ -41,6 +51,8 @@ ShellHunt recursively inspects supported files for suspicious indicators. It is 
 Use a 64-bit Python installation where available. On Windows, install Python from [python.org](https://www.python.org/downloads/) and enable **Add Python to PATH** in the installer. On Linux, use the distribution's Python 3 and venv packages.
 
 ## Quick installation — Windows
+
+**Installer availability:** The repository now contains a Windows build workflow. After a successful run, download the `ShellHunt-Setup-3.1.0-Windows-x64.exe` artifact from [GitHub Actions](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/windows-build.yml). This is a per-user installer with a Start Menu entry, optional Desktop shortcut, and uninstall entry. It bundles the GUI runtime, so end users do not need to install Python separately. GitHub Actions artifacts are temporary build downloads (30-day retention), not a permanent release asset.
 
 1. Open this repository and select **Code → Download ZIP**, or clone it with Git.
 2. Extract the ZIP into a normal folder, for example `C:\Tools\ShellHunt-Pro`.
@@ -128,6 +140,14 @@ Detection is pattern-based and limited to configured extensions. It does not emu
 ## Supported file extensions
 
 The built-in scanner currently inspects: `.php`, `.phtml`, `.php3`, `.php4`, `.php5`, `.asp`, `.aspx`, `.ashx`, `.asmx`, `.jsp`, `.jspx`, `.js`, `.py`, `.pl`, `.cgi`, `.sh` and `.ps1`. Custom rules can change the extension list.
+
+## Packaging and dependency licensing
+
+- Build tools: `python -m pip install -r requirements-gui.txt -r requirements-build.txt`.
+- License metadata audit: `python scripts/audit_licenses.py`. The audit reports installed distribution metadata; it does not replace manual license review.
+- Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Windows build workflow: [windows-build.yml](.github/workflows/windows-build.yml).
+- Inno Setup definition: [installer/ShellHunt.iss](installer/ShellHunt.iss).
 
 ## Documentation
 
