@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0
+- Promoted the project to the v3 release with synchronized package, desktop GUI and report version numbers.
+- Added a Low-risk dashboard metric so all triage bands are visible at a glance.
+- Added keyboard shortcuts: Ctrl+O to select a scan folder, Ctrl+E to export reports, and F1 for the in-app quick guide.
+- Expanded the in-app user guide with an end-to-end workflow, safe-use notes, and risk-score interpretation.
+- Added dedicated installation, user, security and contribution documentation.
+
+
 ## 2.0.0
 - Added validated external JSON rules loading.
 - Added SHA-256 file fingerprints and baseline create/compare workflows.
