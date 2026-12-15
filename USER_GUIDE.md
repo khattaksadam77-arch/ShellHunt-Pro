@@ -1,0 +1,111 @@
+# ShellHunt-Pro — Desktop User Guide
+
+Version: 3.0.0
+
+## 1. Purpose
+
+ShellHunt is a defensive static-analysis tool. It reads supported files and looks for suspicious code patterns. It does not execute the files, change their contents, delete them or quarantine them.
+
+Only scan folders you own or are explicitly authorized to inspect.
+
+## 2. First launch on Windows
+
+1. Download the repository ZIP from GitHub and extract it.
+2. Open the extracted `ShellHunt-Pro` directory.
+3. Double-click `launch_shellhunt_gui.bat`.
+4. The launcher checks whether PySide6 is installed. If it is missing, it attempts to install `requirements-gui.txt`.
+5. Wait for installation and the ShellHunt Desktop window.
+
+If the launcher closes or fails, open Command Prompt in the project directory and run:
+
+```bat
+py --version
+py -m pip install -r requirements-gui.txt
+py shellhunt_gui.py
+```
+
+Copy the full error output when requesting support. Do not hide the error by repeatedly double-clicking.
+
+## 3. First launch on Linux / Kali
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-gui.txt
+bash launch_shellhunt_gui.sh
+```
+
+For CLI-only use, PySide6 is not required.
+
+## 4. Dashboard
+
+The Overview page displays:
+- Files scanned: supported files inspected or skipped with a recorded result.
+- Files with indicators: files with one or more heuristic indicators.
+- High / Medium / Low: counts grouped by triage score.
+
+The dashboard is a summary, not a malware verdict.
+
+## 5. Run a scan
+
+1. Select **File Scanner** in the left navigation.
+2. Press **Browse folder** and select a web root or project folder.
+3. Optionally press **Load custom rules** and select a JSON rules file.
+4. Press **Start scan**.
+5. Watch the progress bar and current file label.
+6. To stop, press **Stop scan**. The scanner cooperatively stops between file operations. Any completed results remain available.
+
+The default rules are loaded automatically. Custom rules are optional.
+
+## 6. Review findings
+
+Open **Findings** after the scan:
+- Use the dropdown to show all risk levels, High, Medium, Low, or files with no indicators.
+- Search by file path, finding description or evidence text.
+- Double-click a row to view the full finding details, including line number, evidence and SHA-256 fingerprint.
+
+A finding means a pattern matched; it does not establish intent or compromise. Verify the file's purpose and compare it with trusted application source.
+
+## 7. Export reports
+
+Press **Export reports**. Choose a filename prefix and ShellHunt writes three files beside that prefix:
+- `.json` — structured machine-readable results.
+- `.txt` — readable text summary.
+- `.html` — standalone report for browser viewing.
+
+Reports may contain local paths and short code evidence. Store and share them carefully.
+
+## 8. Risk score guide
+
+| Label | Score | Suggested triage |
+|---|---:|---|
+| High | 60–100 | Review promptly and correlate multiple indicators. |
+| Medium | 30–59 | Investigate in application and deployment context. |
+| Low | 1–29 | Lower priority; review when relevant. |
+| No indicators | 0 | No configured pattern matched; not proof of safety. |
+
+Scores are heuristic weights, not probabilities.
+
+## 9. Keyboard shortcuts
+
+- **Ctrl+O** — select a scan folder.
+- **Ctrl+E** — export reports.
+- **F1** — open this quick guide in the application.
+
+## 10. What ShellHunt does not do
+
+ShellHunt does not execute scripts, emulate PHP/ASP/JSP/Python runtimes, guarantee malware detection, modify source files, delete files, or automatically quarantine threats. Use a separate, trusted incident-response process for containment and remediation.
+
+## 11. Troubleshooting
+
+**GUI dependency missing:** run `py -m pip install -r requirements-gui.txt` on Windows or `python -m pip install -r requirements-gui.txt` inside your Linux virtual environment.
+
+**Python command not found:** install Python 3.10+ and ensure it is available on PATH. On Windows, try `py` instead of `python`.
+
+**No files found:** confirm that the selected folder contains files with supported extensions. See the extension list in README.md.
+
+**Permission / read errors:** choose a folder your account can read. Do not run as Administrator/root unless required by an authorized operational procedure.
+
+**Custom rules rejected:** validate JSON syntax and check the schema described in README.md and rules.json.
+
+**Scan result seems suspicious or benign:** review evidence and source context. Static pattern matches can produce false positives and false negatives.
