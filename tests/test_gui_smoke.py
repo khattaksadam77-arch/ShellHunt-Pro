@@ -1,0 +1,24 @@
+import os
+import unittest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+try:
+    from PySide6.QtWidgets import QApplication
+    from shellhunt_gui import APP_VERSION, ShellHuntWindow
+except ImportError as exc:
+    raise unittest.SkipTest(f"GUI dependency unavailable: {exc}")
+
+class GuiStartupSmokeTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def test_main_window_constructs(self):
+        window = ShellHuntWindow()
+        self.assertIn(APP_VERSION, window.windowTitle())
+        self.assertEqual(window.pages.count(), 3)
+        window.close()
+
+if __name__ == "__main__":
+    unittest.main()
