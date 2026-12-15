@@ -59,7 +59,7 @@ jobs:
       - name: Build Windows installer
         run: |
           Push-Location installer
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "ShellHunt.iss"
+          & "C:\\Program Files (x86)\\Inno Setup 6\\ISCC.exe" "ShellHunt.iss"
           Pop-Location
         shell: pwsh
 
@@ -75,11 +75,12 @@ jobs:
           retention-days: 30
 
       - name: Publish permanent GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'release: publish ShellHunt-Pro v3.1.0'
         uses: softprops/action-gh-release@v2
         with:
           name: ShellHunt-Pro v3.1.0 — Windows Desktop
-          tag_name: ${{ github.ref_name }}
+          tag_name: v3.1.0
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
           files: |
             source/dist/installer/ShellHunt-Setup-3.1.0-Windows-x64.exe
