@@ -4,7 +4,7 @@
 
 ShellHunt recursively inspects supported files for suspicious indicators. It is designed for authorized defensive triage: scanned content is read as data and is never executed, edited, deleted or quarantined.
 
-[![Tests](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml)
+[![Download](https://img.shields.io/badge/Download-Windows%20Installer-blue?logo=windows)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases)\n[![Tests](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml)
 
 ## What is new in v3.1.0
 
@@ -32,7 +32,7 @@ ShellHunt recursively inspects supported files for suspicious indicators. It is 
 - Baseline creation and comparison in the CLI.
 - Read-only scanning; files are never run or modified.
 
-## Desktop preview
+## Download ShellHunt Desktop\n\n**Windows users:** visit the [professional Download page](DOWNLOAD.md) or [GitHub Releases](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases) for the permanent Windows installer. Download the `.exe` asset from the release Assets section; source-code ZIPs and Actions artifacts are not the installed application. If the Releases page has no published asset yet, a permanent installer release is not available.\n\n[![Get Windows Installer](https://img.shields.io/badge/Get%20Windows%20Installer-GitHub%20Releases-2563eb?style=for-the-badge&logo=windows)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/latest)\n\n## Desktop preview
 
 ![ShellHunt Desktop v3.1 dashboard preview](docs/images/shellhunt-dashboard-v3.1.jpg)
 
