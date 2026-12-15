@@ -101,6 +101,6 @@ python3 -m pip install -r requirements-gui.txt
 python3 shellhunt_gui.py
 ```
 
-The GUI provides a security overview, folder selection, background scanning, custom JSON rules, risk filtering, finding details, and JSON/TXT/HTML report export. The desktop interface is an optional dependency; the CLI continues to work without PySide6.
+The GUI provides a security overview, folder selection, background scanning with per-file progress, a safe Stop scan control, custom JSON rules, risk filtering, finding details, and JSON/TXT/HTML report export. Stop scan completes the current file operation and retains partial results. The desktop interface is an optional dependency; the CLI continues to work without PySide6.
 
 **Safety:** scans remain read-only and never execute scanned files. Findings are heuristic indicators and require manual review.
