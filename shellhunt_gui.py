@@ -6,7 +6,7 @@ from pathlib import Path
 from threading import Event
 
 try:
-    from PySide6.QtCore import QObject, QThread, Signal, Qt
+    from PySide6.QtCore import QObject, QThread, Signal, Qt, QPropertyAnimation, QEasingCurve
     from PySide6.QtGui import QAction, QFont
     from PySide6.QtWidgets import (
         QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
@@ -28,7 +28,7 @@ from shellhunt.reporting import build_report, write_html_report, write_json_repo
 
 
 APP_NAME = "ShellHunt Desktop"
-APP_VERSION = "3.0.0"
+APP_VERSION = "3.1.0"
 
 
 DARK_STYLE = """
@@ -228,6 +228,53 @@ class ShellHuntWindow(QMainWindow):
         panel_layout.addLayout(actions)
         layout.addWidget(panel)
 
+        chart_row = QHBoxLayout()
+        risk_panel = QFrame()
+        risk_panel.setObjectName("Panel")
+        risk_layout = QVBoxLayout(risk_panel)
+        risk_layout.addWidget(QLabel("Risk distribution"))
+        self.risk_bars = {}
+        for label, color in (("High", "#ff405d"), ("Medium", "#ffb020"), ("Low", "#10d89a")):
+            line = QHBoxLayout()
+            name = QLabel(label)
+            name.setMinimumWidth(70)
+            bar = QProgressBar()
+            bar.setRange(0, 100)
+            bar.setValue(0)
+            bar.setTextVisible(False)
+            bar.setStyleSheet("QProgressBar::chunk { background: " + color + "; border-radius:5px; }")
+            count = QLabel("0")
+            count.setMinimumWidth(28)
+            line.addWidget(name)
+            line.addWidget(bar, 1)
+            line.addWidget(count)
+            risk_layout.addLayout(line)
+            self.risk_bars[label] = (bar, count)
+        category_panel = QFrame()
+        category_panel.setObjectName("Panel")
+        category_layout = QVBoxLayout(category_panel)
+        category_layout.addWidget(QLabel("Top detection categories"))
+        self.category_bars = []
+        for index, color in enumerate(("#16a5ff", "#8b78ff", "#ff9f43")):
+            line = QHBoxLayout()
+            name = QLabel("Waiting for scan" if index == 0 else "")
+            name.setMinimumWidth(135)
+            bar = QProgressBar()
+            bar.setRange(0, 100)
+            bar.setValue(0)
+            bar.setTextVisible(False)
+            bar.setStyleSheet("QProgressBar::chunk { background: " + color + "; border-radius:5px; }")
+            count = QLabel("0")
+            count.setMinimumWidth(24)
+            line.addWidget(name)
+            line.addWidget(bar, 1)
+            line.addWidget(count)
+            category_layout.addLayout(line)
+            self.category_bars.append((name, bar, count))
+        chart_row.addWidget(risk_panel, 1)
+        chart_row.addWidget(category_panel, 1)
+        layout.addLayout(chart_row)
+
         info = QFrame()
         info.setObjectName("Panel")
         info_layout = QVBoxLayout(info)
@@ -424,6 +471,27 @@ class ShellHuntWindow(QMainWindow):
         self.card_high.set_value(sum(r.risk == "High" for r in flagged))
         self.card_medium.set_value(sum(r.risk == "Medium" for r in flagged))
         self.card_low.set_value(sum(r.risk == "Low" for r in flagged))
+        risk_counts = {name: sum(r.risk == name for r in flagged) for name in ("High", "Medium", "Low")}
+        risk_max = max(1, len(flagged))
+        for name, (bar, count) in self.risk_bars.items():
+            count.setText(str(risk_counts[name]))
+            bar.setValue(int(100 * risk_counts[name] / risk_max))
+        category_counts = {}
+        for result in flagged:
+            for finding in result.findings:
+                category_counts[finding.category] = category_counts.get(finding.category, 0) + 1
+        top_categories = sorted(category_counts.items(), key=lambda item: item[1], reverse=True)[:3]
+        category_max = max([value for _, value in top_categories] or [1])
+        for index, (name, bar, count) in enumerate(self.category_bars):
+            if index < len(top_categories):
+                label, value = top_categories[index]
+                name.setText(label.replace("_", " ").title()[:20])
+                count.setText(str(value))
+                bar.setValue(int(100 * value / category_max))
+            else:
+                name.setText("No category data")
+                count.setText("0")
+                bar.setValue(0)
 
     def populate_table(self):
         if not hasattr(self, "findings_table"):
@@ -524,7 +592,15 @@ def main():
     app.setStyleSheet(DARK_STYLE)
     app.setFont(QFont("Segoe UI", 10))
     window = ShellHuntWindow()
+    window.setWindowOpacity(0.0)
     window.show()
+    fade = QPropertyAnimation(window, b"windowOpacity", window)
+    fade.setDuration(520)
+    fade.setStartValue(0.0)
+    fade.setEndValue(1.0)
+    fade.setEasingCurve(QEasingCurve.Type.OutCubic)
+    fade.start()
+    window._fade_animation = fade
     return app.exec()
 
 
