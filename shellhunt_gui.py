@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from threading import Event
 
 from PySide6.QtCore import QObject, QThread, Signal, Qt
 from PySide6.QtGui import QAction, QFont
@@ -46,16 +47,26 @@ QProgressBar::chunk { background:#1d91e8; border-radius:5px; }
 class ScanWorker(QObject):
     finished = Signal(object)
     failed = Signal(str)
+    progress = Signal(int, int, str)
+    stopped = Signal()
 
-    def __init__(self, root: Path, rules_path: Path | None):
+    def __init__(self, root: Path, rules_path: Path | None, cancel_event: Event):
         super().__init__()
         self.root = root
         self.rules_path = rules_path
+        self.cancel_event = cancel_event
 
     def run(self):
         try:
             rules = load_rules(self.rules_path) if self.rules_path else load_rules()
-            results = scan_directory(self.root, rules=rules)
+            results = scan_directory(
+                self.root,
+                rules=rules,
+                progress_callback=self.progress.emit,
+                cancel_check=self.cancel_event.is_set,
+            )
+            if self.cancel_event.is_set():
+                self.stopped.emit()
             self.finished.emit(results)
         except Exception as exc:
             self.failed.emit(str(exc))
@@ -90,6 +101,7 @@ class ShellHuntWindow(QMainWindow):
         self.rules_path: Path | None = None
         self.thread: QThread | None = None
         self.worker: ScanWorker | None = None
+        self.cancel_event: Event | None = None
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -233,13 +245,17 @@ class ShellHuntWindow(QMainWindow):
         self.rules_button = QPushButton("Load custom rules")
         self.rules_button.setToolTip("Optional: load a JSON file containing your own detection rules.")
         self.rules_button.clicked.connect(self.choose_rules)
+        self.stop_button = QPushButton("Stop scan")
+        self.stop_button.setEnabled(False)
+        self.stop_button.clicked.connect(self.stop_scan)
         controls.addWidget(self.choose_button)
         controls.addWidget(self.scan_button)
+        controls.addWidget(self.stop_button)
         controls.addWidget(self.rules_button)
         controls.addStretch()
         panel_layout.addLayout(controls)
         self.progress = QProgressBar()
-        self.progress.setRange(0, 1)
+        self.progress.setRange(0, 100)
         self.progress.setValue(0)
         panel_layout.addWidget(self.progress)
         self.scan_status = QLabel("Ready to scan")
@@ -316,37 +332,62 @@ class ShellHuntWindow(QMainWindow):
         self.scan_button.setEnabled(False)
         self.choose_button.setEnabled(False)
         self.rules_button.setEnabled(False)
-        self.progress.setRange(0, 0)
-        self.scan_status.setText("Scanning… please wait")
+        self.progress.setRange(0, 100)
+        self.progress.setValue(0)
+        self.stop_button.setEnabled(True)
+        self.cancel_event = Event()
+        self.scan_status.setText("Preparing scan…")
         self.statusBar().showMessage(f"Scanning {self.scan_root}")
         self.thread = QThread()
-        self.worker = ScanWorker(self.scan_root, self.rules_path)
+        self.worker = ScanWorker(self.scan_root, self.rules_path, self.cancel_event)
         self.worker.moveToThread(self.thread)
         self.thread.started.connect(self.worker.run)
         self.worker.finished.connect(self.scan_finished)
         self.worker.failed.connect(self.scan_failed)
+        self.worker.progress.connect(self.update_scan_progress)
+        self.worker.stopped.connect(lambda: self.scan_status.setText("Stopped by user • Partial results are shown below"))
         self.worker.finished.connect(self.thread.quit)
         self.worker.failed.connect(self.thread.quit)
         self.thread.finished.connect(self.thread.deleteLater)
         self.thread.start()
 
+    def stop_scan(self):
+        if self.cancel_event is not None:
+            self.cancel_event.set()
+            self.stop_button.setEnabled(False)
+            self.scan_status.setText("Stopping safely… finishing the current file")
+            self.statusBar().showMessage("Stop requested; waiting for the current file operation to finish.")
+
+    def update_scan_progress(self, done: int, total: int, current: str):
+        if total > 0:
+            self.progress.setRange(0, total)
+            self.progress.setValue(min(done, total))
+            self.scan_status.setText(f"Scanning {done:,} / {total:,} files • {current}")
+        else:
+            self.progress.setRange(0, 1)
+            self.progress.setValue(1)
+            self.scan_status.setText("No supported files found" if current == "Complete" else current)
+
     def _reset_scan_controls(self):
         self.scan_button.setEnabled(True)
         self.choose_button.setEnabled(True)
         self.rules_button.setEnabled(True)
-        self.progress.setRange(0, 1)
-        self.progress.setValue(1)
+        self.stop_button.setEnabled(False)
+        self.progress.setRange(0, 100)
+        self.progress.setValue(100)
 
     def scan_finished(self, results):
         self.results = results
         self._reset_scan_controls()
-        self.scan_status.setText(f"Completed • {len(results)} supported files inspected")
-        self.statusBar().showMessage("Scan completed. Review findings before taking action.")
+        was_stopped = self.cancel_event is not None and self.cancel_event.is_set()
+        self.scan_status.setText(f"Stopped • {len(results)} partial results" if was_stopped else f"Completed • {len(results)} supported files inspected")
+        self.statusBar().showMessage("Partial results ready for review." if was_stopped else "Scan completed. Review findings before taking action.")
         self.refresh_summary()
         self.populate_table()
         self.pages.setCurrentIndex(2)
         self.thread = None
         self.worker = None
+        self.cancel_event = None
 
     def scan_failed(self, message: str):
         self._reset_scan_controls()
@@ -355,6 +396,7 @@ class ShellHuntWindow(QMainWindow):
         QMessageBox.critical(self, "Scan failed", message)
         self.thread = None
         self.worker = None
+        self.cancel_event = None
 
     def refresh_summary(self):
         flagged = [r for r in self.results if r.score > 0]
