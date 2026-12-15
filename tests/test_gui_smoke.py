@@ -19,6 +19,8 @@ class GuiStartupSmokeTest(unittest.TestCase):
         self.assertIn(APP_VERSION, window.windowTitle())
         self.assertEqual(window.pages.count(), 3)
         self.assertEqual(window.card_low.value.text(), "0")
+        self.assertEqual(set(window.risk_bars), {"High", "Medium", "Low"})
+        self.assertEqual(len(window.category_bars), 3)
         window.close()
 
 if __name__ == "__main__":
