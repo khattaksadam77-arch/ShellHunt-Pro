@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.1.0
+- Added colorful risk-distribution and top-detection-category charts to the desktop overview.
+- Added a subtle fade-in animation when the desktop application opens.
+- Added a Windows PyInstaller build and Inno Setup installer workflow for distributable desktop setup packages.
+- Added third-party dependency license notices and a machine-readable environment license audit helper.
+- Added a professional desktop dashboard preview image to the repository.
+- Synchronized GUI, package and report version strings to 3.1.0.
+
+
 ## 3.0.0
 - Promoted the project to the v3 release with synchronized package, desktop GUI and report version numbers.
 - Added a Low-risk dashboard metric so all triage bands are visible at a glance.
