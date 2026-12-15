@@ -4,7 +4,7 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Iterable
+from typing import Callable, Iterable
 
 DEFAULT_EXTENSIONS={".php",".phtml",".php3",".php4",".php5",".asp",".aspx",".ashx",".asmx",".jsp",".jspx",".js",".py",".pl",".cgi",".sh",".ps1"}
 DEFAULT_WATCH_DIRS={"uploads","upload","tmp","temp","cache","backup"}
@@ -85,13 +85,18 @@ def calculate_score(findings:Iterable[Finding],weights:dict|None=None)->int:
  weights=weights or DEFAULT_WEIGHTS
  return min(100,sum(weights.get(category,0) for category in {f.category for f in findings}))
 def risk_label(score:int)->str:return "High" if score>=60 else "Medium" if score>=30 else "Low"
-def scan_directory(root:Path,recent_days:int=7,max_file_size:int=2_000_000,rules:dict|None=None,exclude_dirs:set[str]|None=None)->list[FileResult]:
+def scan_directory(root:Path,recent_days:int=7,max_file_size:int=2_000_000,rules:dict|None=None,exclude_dirs:set[str]|None=None,progress_callback:Callable[[int,int,str],None]|None=None,cancel_check:Callable[[],bool]|None=None)->list[FileResult]:
  root=root.expanduser().resolve()
  if not root.exists() or not root.is_dir():raise ValueError(f"Scan root is not an existing directory: {root}")
  if recent_days<0 or max_file_size<=0:raise ValueError("recent_days must be >= 0 and max_file_size must be > 0")
  rules=rules or load_rules(); extensions={x.lower() for x in rules["extensions"]}; watch_dirs={x.lower() for x in rules["watch_directories"]}; excluded={x.lower() for x in (exclude_dirs or set())}
  now=datetime.now(timezone.utc); results=[]
- for path in sorted(root.rglob("*")):
+ candidates=sorted(root.rglob("*"))
+ targets=[p for p in candidates if not p.is_symlink() and p.is_file() and p.suffix.lower() in extensions]
+ total=len(targets)
+ for index,path in enumerate(targets,1):
+  if cancel_check is not None and cancel_check():break
+  if progress_callback is not None:progress_callback(index,total,path.relative_to(root).as_posix())
   try:
    relative=path.relative_to(root)
    if any(part.lower() in excluded for part in relative.parts[:-1]):continue
@@ -112,6 +117,7 @@ def scan_directory(root:Path,recent_days:int=7,max_file_size:int=2_000_000,rules
    except OSError as exc:result.error=f"Read error: {exc}"
    results.append(result)
   except OSError:continue
+ if progress_callback is not None:progress_callback(total,total,"Scan stopped" if cancel_check is not None and cancel_check() else "Complete")
  results.sort(key=lambda item:(-item.score,item.path.lower()));return results
 def create_baseline(results:list[FileResult],root:Path)->dict:
  return {"tool":"ShellHunt","baseline_version":1,"created_utc":datetime.now(timezone.utc).isoformat(timespec="seconds"),"scan_root":str(root.resolve()),"files":{x.path:x.sha256 for x in results if x.sha256}}
