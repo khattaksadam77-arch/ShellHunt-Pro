@@ -1,6 +1,6 @@
 # ShellHunt-Pro — Desktop User Guide
 
-Version: 3.0.0
+Version: 3.1.0
 
 ## 1. Purpose
 
@@ -9,6 +9,19 @@ ShellHunt is a defensive static-analysis tool. It reads supported files and look
 Only scan folders you own or are explicitly authorized to inspect.
 
 ## 2. First launch on Windows
+
+### Install the ready-made desktop setup (recommended)
+
+When a successful Windows build is available in GitHub Actions:
+1. Open the repository's [Windows desktop build workflow](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/windows-build.yml).
+2. Open the latest successful run and download the `ShellHunt-Windows-v3.1.0` artifact.
+3. Extract the artifact ZIP and run `ShellHunt-Setup-3.1.0-Windows-x64.exe`.
+4. Follow the setup wizard. It installs for the current Windows user, adds a Start Menu shortcut, optionally creates a Desktop shortcut, and offers to launch ShellHunt.
+5. After installation, launch **ShellHunt Desktop** from the Start Menu or Desktop shortcut.
+
+The packaged application does not require the end user to install Python separately. Only download and run the installer from the official project repository. GitHub Actions artifacts are temporary (30-day retention); a future tagged GitHub Release can provide a permanent download.
+
+### Run from source
 
 1. Download the repository ZIP from GitHub and extract it.
 2. Open the extracted `ShellHunt-Pro` directory.
@@ -43,6 +56,9 @@ The Overview page displays:
 - Files scanned: supported files inspected or skipped with a recorded result.
 - Files with indicators: files with one or more heuristic indicators.
 - High / Medium / Low: counts grouped by triage score.
+- Risk distribution bars: visual comparison of the three risk levels.
+- Top detection categories: most frequently matched indicator families.
+- A subtle fade-in transition when the desktop window opens.
 
 The dashboard is a summary, not a malware verdict.
 
@@ -109,3 +125,7 @@ ShellHunt does not execute scripts, emulate PHP/ASP/JSP/Python runtimes, guarant
 **Custom rules rejected:** validate JSON syntax and check the schema described in README.md and rules.json.
 
 **Scan result seems suspicious or benign:** review evidence and source context. Static pattern matches can produce false positives and false negatives.
+
+## 12. Windows setup and distribution
+
+The repository contains a PyInstaller build configuration through the Windows Actions workflow and an Inno Setup installer definition at `installer/ShellHunt.iss`. The workflow creates a per-user Windows setup executable and a portable application folder. The build is not considered ready for public distribution until the workflow succeeds and the resulting installer has been tested on a clean Windows machine. Qt/PySide6 redistribution terms must be reviewed for the exact bundled package versions; see `THIRD_PARTY_NOTICES.md`.
