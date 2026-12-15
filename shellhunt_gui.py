@@ -28,7 +28,7 @@ from shellhunt.reporting import build_report, write_html_report, write_json_repo
 
 
 APP_NAME = "ShellHunt Desktop"
-APP_VERSION = "2.2.0"
+APP_VERSION = "3.0.0"
 
 
 DARK_STYLE = """
@@ -171,7 +171,13 @@ class ShellHuntWindow(QMainWindow):
         export_action = QAction("Export reports…", self)
         export_action.triggered.connect(self.export_reports)
         file_menu.addAction(export_action)
+        open_action.setShortcut("Ctrl+O")
+        export_action.setShortcut("Ctrl+E")
         help_menu = self.menuBar().addMenu("Help")
+        guide_action = QAction("User guide  (F1)", self)
+        guide_action.setShortcut("F1")
+        guide_action.triggered.connect(self.show_help)
+        help_menu.addAction(guide_action)
         about_action = QAction("About ShellHunt", self)
         about_action.triggered.connect(self.show_about)
         help_menu.addAction(about_action)
@@ -196,7 +202,8 @@ class ShellHuntWindow(QMainWindow):
         self.card_flagged = MetricCard("Files with indicators")
         self.card_high = MetricCard("High risk")
         self.card_medium = MetricCard("Medium risk")
-        for card in (self.card_scanned, self.card_flagged, self.card_high, self.card_medium):
+        self.card_low = MetricCard("Low risk")
+        for card in (self.card_scanned, self.card_flagged, self.card_high, self.card_medium, self.card_low):
             cards.addWidget(card)
         layout.addLayout(cards)
 
@@ -416,6 +423,7 @@ class ShellHuntWindow(QMainWindow):
         self.card_flagged.set_value(len(flagged))
         self.card_high.set_value(sum(r.risk == "High" for r in flagged))
         self.card_medium.set_value(sum(r.risk == "Medium" for r in flagged))
+        self.card_low.set_value(sum(r.risk == "Low" for r in flagged))
 
     def populate_table(self):
         if not hasattr(self, "findings_table"):
@@ -480,7 +488,30 @@ class ShellHuntWindow(QMainWindow):
             QMessageBox.critical(self, "Export failed", str(exc))
 
     def show_help(self):
-        QMessageBox.information(self, "How to use ShellHunt", "1. Open File Scanner and choose a folder you own or are authorized to assess.\n\n2. (Optional) Load a custom JSON rules file. Built-in rules work without this step.\n\n3. Select Start scan and wait for completion. Scanning runs in the background.\n\n4. Open Findings. Use the risk filter or search box to narrow results. Double-click a row to read evidence.\n\n5. Select Export reports to save JSON, TXT and HTML copies.\n\nRisk guide: High = review first; Medium = investigate; Low = lower-priority indicator. A score is a triage heuristic, not a malware verdict. No indicators does not guarantee a file is safe.")
+        guide = """BEFORE YOU START
+Use ShellHunt only on folders you own or are authorized to inspect. Start with the included lab_webroot folder to learn the interface.
+
+1. SELECT A FOLDER
+Open File Scanner, choose Browse folder, and select a website root, project folder, or safe test directory.
+
+2. OPTIONAL CUSTOM RULES
+Choose Load custom rules and select a JSON rules file. This is optional; built-in rules load automatically. Invalid rules are rejected with an error message.
+
+3. RUN THE SCAN
+Press Start scan. The scan runs in the background and reports file progress. Stop scan requests a safe stop between file operations; partial results can still be reviewed.
+
+4. REVIEW FINDINGS
+Open Findings. Use the risk dropdown and search box to narrow results. Double-click a row to inspect categories, line numbers, evidence snippets, and the SHA-256 fingerprint.
+
+5. EXPORT REPORTS
+Choose Export reports to save JSON, TXT, and HTML reports. Store reports securely because paths and evidence snippets may contain sensitive information.
+
+RISK GUIDE
+High (60–100): review first. Medium (30–59): investigate. Low (1–29): lower-priority indicator. Zero: no configured indicator detected. Scores are heuristic triage priorities, not malware probabilities. No finding does not prove a file is safe.
+
+SAFETY
+ShellHunt reads supported files only. It does not execute, edit, delete, or quarantine scanned files. See USER_GUIDE.md in the repository for the full guide."""
+        QMessageBox.information(self, "ShellHunt — Quick User Guide", guide)
 
     def show_about(self):
         QMessageBox.about(self, "About ShellHunt", f"{APP_NAME} v{APP_VERSION}\n\nDefensive static-analysis desktop interface.\nScanned files are not executed or modified.")
