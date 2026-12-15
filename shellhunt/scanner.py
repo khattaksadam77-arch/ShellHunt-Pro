@@ -92,7 +92,7 @@ def scan_directory(root:Path,recent_days:int=7,max_file_size:int=2_000_000,rules
  rules=rules or load_rules(); extensions={x.lower() for x in rules["extensions"]}; watch_dirs={x.lower() for x in rules["watch_directories"]}; excluded={x.lower() for x in (exclude_dirs or set())}
  now=datetime.now(timezone.utc); results=[]
  candidates=sorted(root.rglob("*"))
- targets=[p for p in candidates if not p.is_symlink() and p.is_file() and p.suffix.lower() in extensions]
+ targets=[p for p in candidates if not p.is_symlink() and p.is_file() and p.suffix.lower() in extensions and not any(part.lower() in excluded for part in p.relative_to(root).parts[:-1])]
  total=len(targets)
  for index,path in enumerate(targets,1):
   if cancel_check is not None and cancel_check():break
