@@ -1,6 +1,6 @@
 ; ShellHunt-Pro Windows installer definition for Inno Setup.
 #define AppName "ShellHunt Desktop"
-#define AppVersion "3.1.0"
+#define AppVersion "3.2.0"
 #define AppPublisher "Zohaib Anwar"
 #define AppExeName "ShellHunt.exe"
 
