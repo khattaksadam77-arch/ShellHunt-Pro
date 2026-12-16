@@ -7,7 +7,16 @@
 - GUI: optional PySide6 dependency installed from `requirements-gui.txt`.
 - Internet access for first-time GUI dependency installation.
 
-## Windows — easiest method
+## Windows — recommended installer
+1. Download [`ShellHunt-Setup-3.1.0-Windows-x64.exe`](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/download/v3.1.0/ShellHunt-Setup-3.1.0-Windows-x64.exe) from the [permanent v3.1.0 GitHub Release](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/tag/v3.1.0).
+2. Optionally verify the SHA-256 checksum: `933fa93475b72bd3709795f2b7f719246545c01635b4f5ca4f8f742d43b8d6a6`.
+3. Run the installer and follow the setup wizard. It installs for the current user, creates a Start Menu entry, and offers an optional Desktop shortcut.
+4. Launch **ShellHunt Desktop** from the Start Menu or Desktop. The bundled application does not require a separate Python installation.
+5. To uninstall, open **Windows Settings → Apps → Installed apps**.
+
+Windows may show a SmartScreen warning because this installer is not code-signed. Only run the installer downloaded from this official repository.
+
+## Windows — run from source
 1. Install Python 3.10+ from https://www.python.org/downloads/ and enable **Add Python to PATH**.
 2. Download the project ZIP from GitHub and extract it.
 3. Double-click `launch_shellhunt_gui.bat`.
