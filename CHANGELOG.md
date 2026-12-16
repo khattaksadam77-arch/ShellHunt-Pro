@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Desktop interface redesign
+
+- Reworked the desktop workspace with a refined dark visual system, clearer navigation states, a workspace header and consistent controls.
+- The PyInstaller Windows desktop build packages this same GUI source, so the installed EXE uses the redesigned interface.
+
+
 ## 3.1.0
 - Added colorful risk-distribution and top-detection-category charts to the desktop overview.
 - Added a subtle fade-in animation when the desktop application opens.
