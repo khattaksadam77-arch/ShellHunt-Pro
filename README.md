@@ -14,7 +14,7 @@ ShellHunt recursively inspects supported files for suspicious indicators. It is 
 - Dedicated installation, user, security and contribution documentation.
 - Added colourful risk-distribution and top detection-category charts to the dashboard.
 - Added a subtle startup fade-in animation.
-- Added Windows PyInstaller and Inno Setup build workflow; Windows installer and portable app are published as GitHub Actions artifacts when the workflow succeeds.
+- Added Windows PyInstaller and Inno Setup build workflow; Windows installer and portable app are published as a permanent GitHub Release asset.
 - Added third-party dependency notices and an installed-package license audit helper.
 - CLI, desktop GUI and generated reports share version **3.1.0**.
 
@@ -52,13 +52,12 @@ Use a 64-bit Python installation where available. On Windows, install Python fro
 
 ## Quick installation — Windows
 
-**Installer availability:** The repository now contains a Windows build workflow. After a successful run, download the `ShellHunt-Setup-3.1.0-Windows-x64.exe` artifact from [GitHub Actions](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/windows-build.yml). This is a per-user installer with a Start Menu entry, optional Desktop shortcut, and uninstall entry. It bundles the GUI runtime, so end users do not need to install Python separately. GitHub Actions artifacts are temporary build downloads (30-day retention), not a permanent release asset.
+**Recommended — Windows installer:** Download [`ShellHunt-Setup-3.1.0-Windows-x64.exe`](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/download/v3.1.0/ShellHunt-Setup-3.1.0-Windows-x64.exe) from the [permanent v3.1.0 GitHub Release](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/tag/v3.1.0). Run the setup wizard; it installs for the current user, adds a Start Menu entry, offers an optional Desktop shortcut, and registers an uninstaller. The bundled desktop application does not require a separate Python installation.
 
-1. Open this repository and select **Code → Download ZIP**, or clone it with Git.
-2. Extract the ZIP into a normal folder, for example `C:\Tools\ShellHunt-Pro`.
-3. Open the extracted folder.
-4. Double-click **`launch_shellhunt_gui.bat`**.
-5. On first launch, the script checks for PySide6 and installs the optional GUI dependency if needed. Allow it to finish; the desktop window should then open.
+**Run from source instead:**
+1. Download or clone this repository and extract it to a normal folder, for example `C:\Tools\ShellHunt-Pro`.
+2. Open the extracted folder.
+3. Double-click `launch_shellhunt_gui.bat`; it checks for PySide6 and installs the optional GUI dependency if needed.
 
 Manual installation from PowerShell in the project folder:
 
