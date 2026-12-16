@@ -12,11 +12,11 @@ ShellHunt-Pro is a defensive, read-only static-analysis tool for identifying sus
 
 ### Download
 
-[**Open the GitHub Releases page**](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases)
+[**Download ShellHunt-Setup-3.1.0-Windows-x64.exe**](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/download/v3.1.0/ShellHunt-Setup-3.1.0-Windows-x64.exe)
 
-When a stable release is published, download the `.exe` asset named above from its **Assets** section. Do not use the source-code ZIP as the Windows installer.
+The installer is published as a permanent asset on the [v3.1.0 GitHub Release](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/tag/v3.1.0). Do not use the source-code ZIP or temporary Actions artifact as the Windows installer.
 
-> Note: GitHub Actions build artifacts are temporary and expire. The Releases page is the permanent distribution location. If no release asset is listed yet, the installer has not been published as a permanent download.
+**SHA-256:** `933fa93475b72bd3709795f2b7f719246545c01635b4f5ca4f8f742d43b8d6a6`
 
 ### Install
 
