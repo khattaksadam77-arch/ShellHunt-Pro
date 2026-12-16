@@ -74,14 +74,3 @@ jobs:
             source/dependency-license-audit.txt
           if-no-files-found: error
           retention-days: 30
-
-      - name: Publish permanent GitHub Release
-        if: "${{ github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'fix: correct workflow expressions for v3.1.0 release' }}"
-        uses: softprops/action-gh-release@v2
-        with:
-          name: ShellHunt-Pro v3.1.0 — Windows Desktop
-          tag_name: v3.1.0
-          target_commitish: ${{ github.sha }}
-          generate_release_notes: true
-          files: |
-            source/dist/installer/ShellHunt-Setup-3.2.0-Windows-x64.exe
