@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - feature/professional-desktop-ui
     tags:
       - "v*"
 
@@ -66,9 +67,9 @@ jobs:
       - name: Upload Windows installer and portable application
         uses: actions/upload-artifact@v4
         with:
-          name: ShellHunt-Windows-v3.1.0
+          name: ShellHunt-Windows-v3.2.0
           path: |
-            source/dist/installer/ShellHunt-Setup-3.1.0-Windows-x64.exe
+            source/dist/installer/ShellHunt-Setup-3.2.0-Windows-x64.exe
             source/dist/ShellHunt/
             source/dependency-license-audit.txt
           if-no-files-found: error
@@ -83,4 +84,4 @@ jobs:
           target_commitish: ${{ github.sha }}
           generate_release_notes: true
           files: |
-            source/dist/installer/ShellHunt-Setup-3.1.0-Windows-x64.exe
+            source/dist/installer/ShellHunt-Setup-3.2.0-Windows-x64.exe
