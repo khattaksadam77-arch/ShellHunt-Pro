@@ -28,7 +28,7 @@ from shellhunt.reporting import build_report, write_html_report, write_json_repo
 
 
 APP_NAME = "ShellHunt Desktop"
-APP_VERSION = "3.1.0"
+APP_VERSION = "3.2.0"
 
 
 DARK_STYLE = """
