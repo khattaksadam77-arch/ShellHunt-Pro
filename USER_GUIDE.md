@@ -12,16 +12,14 @@ Only scan folders you own or are explicitly authorized to inspect.
 
 ### Install the ready-made desktop setup (recommended)
 
-The v3.1.0 Windows build is complete. Download the installer package here:
-1. Open the [successful v3.1.0 Windows build run](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/runs/49516885431).
-2. Scroll to **Artifacts** and download `ShellHunt-Windows-v3.1.0` (ZIP).
-3. In File Explorer, right-click the ZIP and choose **Extract All**.
-4. Open the extracted folder and run `ShellHunt-Setup-3.1.0-Windows-x64.exe`.
-5. If Windows SmartScreen appears, verify that the file came from the official ShellHunt-Pro GitHub Actions artifact before choosing **More info → Run anyway**. Do not run installers from unofficial mirrors.
-6. Follow the setup wizard. It installs for the current Windows user, adds a Start Menu shortcut, optionally creates a Desktop shortcut, and offers to launch ShellHunt.
-7. After installation, launch **ShellHunt Desktop** from the Start Menu or Desktop shortcut.
+The v3.1.0 Windows installer is published permanently on GitHub Releases:
+1. Download [`ShellHunt-Setup-3.1.0-Windows-x64.exe`](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/download/v3.1.0/ShellHunt-Setup-3.1.0-Windows-x64.exe) from the [v3.1.0 Release page](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/tag/v3.1.0).
+2. Optionally verify the SHA-256 checksum: `933fa93475b72bd3709795f2b7f719246545c01635b4f5ca4f8f742d43b8d6a6`.
+3. Run the `.exe`. If SmartScreen appears, confirm the download came from this official GitHub Release. The installer is not code-signed, so Windows may display an unrecognized-publisher warning.
+4. Follow the setup wizard. It installs for the current Windows user, adds a Start Menu shortcut, optionally creates a Desktop shortcut, and offers to launch ShellHunt.
+5. After installation, launch **ShellHunt Desktop** from the Start Menu or Desktop shortcut.
 
-The packaged application does not require the end user to install Python separately. The successful build also passed the repository's core test suite, dependency license audit, PyInstaller packaging, and Inno Setup installer compilation. The GitHub Actions artifact is temporary and expires on 2027-01-14; keep a local copy. It is not yet a permanent GitHub Release asset.
+The packaged application does not require the end user to install Python separately. The successful build passed the repository's core test suite, dependency license audit, PyInstaller packaging, and Inno Setup installer compilation. The permanent installer is attached to the GitHub Release; the separate Actions build artifact is temporary.
 
 ### Run from source
 
