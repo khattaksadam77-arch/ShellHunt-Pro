@@ -18,6 +18,8 @@ class GuiStartupSmokeTest(unittest.TestCase):
         window = ShellHuntWindow()
         self.assertIn(APP_VERSION, window.windowTitle())
         self.assertEqual(window.pages.count(), 3)
+        self.assertTrue(window.dashboard_nav.isChecked())
+        self.assertTrue(window.nav_group.exclusive())
         self.assertEqual(window.card_low.value.text(), "0")
         self.assertEqual(set(window.risk_bars), {"High", "Medium", "Low"})
         self.assertEqual(len(window.category_bars), 3)
