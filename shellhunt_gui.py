@@ -10,7 +10,7 @@ try:
     from PySide6.QtGui import QAction, QFont
     from PySide6.QtWidgets import (
         QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
-        QMainWindow, QMessageBox, QPushButton, QProgressBar, QStackedWidget,
+        QMainWindow, QMessageBox, QPushButton, QProgressBar, QStackedWidget, QButtonGroup,
         QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox, QLineEdit
     )
 except ModuleNotFoundError as exc:
@@ -32,25 +32,48 @@ APP_VERSION = "3.1.0"
 
 
 DARK_STYLE = """
-QWidget { background:#0b1220; color:#e5edf8; font-family:'Segoe UI', sans-serif; font-size:13px; }
-QMainWindow { background:#0b1220; }
-QFrame#Sidebar { background:#101a2b; border-right:1px solid #223149; }
-QLabel#Brand { font-size:22px; font-weight:700; color:#f4f8ff; padding:8px 4px; }
-QLabel#Muted { color:#91a3bd; }
-QLabel#PageTitle { font-size:25px; font-weight:700; color:#f4f8ff; }
-QLabel#Metric { font-size:28px; font-weight:700; color:#f4f8ff; }
-QFrame#Panel, QFrame#MetricCard { background:#111d30; border:1px solid #263750; border-radius:12px; }
-QPushButton { background:#1c2b42; color:#eaf2ff; border:1px solid #304663; border-radius:8px; padding:10px 14px; font-weight:600; }
-QPushButton:hover { background:#263b59; }
-QPushButton#Primary { background:#1677d2; border:1px solid #278be8; color:white; }
-QPushButton#Primary:hover { background:#2388e4; }
-QPushButton:disabled { color:#687991; background:#172337; }
-QTableWidget { background:#0f1a2b; alternate-background-color:#132139; border:1px solid #263750; border-radius:8px; gridline-color:#263750; }
-QHeaderView::section { background:#17263c; color:#aebed3; padding:9px; border:0; font-weight:600; }
-QTableWidget::item { padding:7px; }
-QComboBox { background:#132139; border:1px solid #304663; border-radius:7px; padding:7px; }
-QProgressBar { background:#17263c; border:0; border-radius:5px; height:9px; text-align:center; }
-QProgressBar::chunk { background:#1d91e8; border-radius:5px; }
+QWidget { background:#0a1020; color:#e7edf7; font-family:'Segoe UI','Arial',sans-serif; font-size:13px; }
+QMainWindow { background:#0a1020; }
+QMenuBar { background:#0d1628; color:#aab8cc; border-bottom:1px solid #1c2b43; padding:5px 10px; }
+QMenuBar::item { padding:7px 11px; border-radius:6px; }
+QMenuBar::item:selected { background:#1b2b45; color:#fff; }
+QMenu { background:#111d31; color:#e7edf7; border:1px solid #2a3b56; padding:6px; }
+QMenu::item { padding:8px 24px; border-radius:5px; }
+QMenu::item:selected { background:#1c3555; }
+QFrame#Sidebar { background:#0d1729; border-right:1px solid #1d2c44; }
+QLabel#Brand { color:#f7faff; font-size:23px; font-weight:750; padding:8px 3px 2px 3px; }
+QLabel#Muted { color:#8294ad; }
+QLabel#PageTitle { color:#f4f7fc; font-size:27px; font-weight:700; }
+QLabel#Metric { color:#f5f8ff; font-size:30px; font-weight:750; }
+QLabel#Eyebrow { color:#8ea2bd; font-size:10px; font-weight:700; }
+QLabel#StatusPill { color:#79e3c1; background:#102d2c; border:1px solid #1d5b51; border-radius:10px; padding:7px 12px; font-size:11px; font-weight:700; }
+QFrame#TopBar { background:#0d1729; border:1px solid #1e2d45; border-radius:13px; }
+QFrame#Panel, QFrame#MetricCard { background:#111d31; border:1px solid #243650; border-radius:14px; }
+QFrame#MetricCard { padding:3px; }
+QPushButton { background:#182941; color:#dce7f5; border:1px solid #2a405d; border-radius:9px; padding:10px 15px; font-weight:650; }
+QPushButton:hover { background:#203653; border-color:#3b587b; }
+QPushButton:pressed { background:#142238; }
+QPushButton#Primary { background:#147cce; color:#fff; border:1px solid #2699ed; }
+QPushButton#Primary:hover { background:#218fe2; }
+QPushButton#Primary:pressed { background:#1068b0; }
+QPushButton#NavButton { background:transparent; color:#9aabc2; border:1px solid transparent; border-radius:9px; text-align:left; padding:12px 14px; font-weight:600; }
+QPushButton#NavButton:hover { background:#14243a; color:#eaf2ff; }
+QPushButton#NavButton:checked { color:#fff; background:#173454; border:1px solid #24527b; }
+QPushButton:disabled { color:#64748b; background:#131f31; border-color:#202e43; }
+QLineEdit, QComboBox { background:#0d192b; color:#e7edf7; border:1px solid #2a3d58; border-radius:9px; padding:9px 11px; selection-background-color:#176eb4; }
+QLineEdit:focus, QComboBox:focus { border:1px solid #278bd0; }
+QComboBox::drop-down { border:0; width:26px; }
+QComboBox QAbstractItemView { background:#111d31; color:#e7edf7; border:1px solid #2a3d58; selection-background-color:#1c3555; }
+QTableWidget { background:#0e192b; alternate-background-color:#121f33; color:#dce6f4; border:1px solid #263852; border-radius:11px; gridline-color:#1c2b42; selection-background-color:#1b3b5e; selection-color:#fff; }
+QHeaderView::section { background:#15243a; color:#9fb0c6; padding:12px 10px; border:0; border-bottom:1px solid #2a3b55; font-weight:700; }
+QTableWidget::item { padding:9px; border-bottom:1px solid #1b2a40; }
+QProgressBar { background:#1a2a40; border:0; border-radius:5px; height:9px; text-align:center; color:#dce7f5; }
+QProgressBar::chunk { background:#20a4df; border-radius:5px; }
+QStatusBar { background:#0d1729; color:#8497b1; border-top:1px solid #1c2b43; }
+QToolTip { color:#f4f7fc; background:#17263d; border:1px solid #3a5272; padding:6px 8px; }
+QScrollBar:vertical { background:#0d1729; width:10px; margin:2px; }
+QScrollBar::handle:vertical { background:#30445f; min-height:25px; border-radius:4px; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height:0; }
 """
 
 
@@ -138,14 +161,22 @@ class ShellHuntWindow(QMainWindow):
         self.scan_nav = QPushButton("⌕   File Scanner")
         self.results_nav = QPushButton("▤   Findings")
         self.help_nav = QPushButton("ⓘ   How to use")
+        self.nav_group = QButtonGroup(self)
+        self.nav_group.setExclusive(True)
+        for button in (self.dashboard_nav, self.scan_nav, self.results_nav):
+            button.setObjectName("NavButton")
+            button.setCheckable(True)
+            button.setMinimumHeight(46)
+            self.nav_group.addButton(button)
+            side.addWidget(button)
+        self.dashboard_nav.setChecked(True)
         self.dashboard_nav.clicked.connect(lambda: self.pages.setCurrentIndex(0))
         self.scan_nav.clicked.connect(lambda: self.pages.setCurrentIndex(1))
         self.results_nav.clicked.connect(lambda: self.pages.setCurrentIndex(2))
+        self.help_nav.setMinimumHeight(46)
+        self.help_nav.setObjectName("NavButton")
         self.help_nav.clicked.connect(self.show_help)
-        for button in (self.dashboard_nav, self.scan_nav, self.results_nav, self.help_nav):
-            button.setMinimumHeight(42)
-            button.setStyleSheet("text-align:left; padding-left:14px;")
-            side.addWidget(button)
+        side.addWidget(self.help_nav)
         side.addStretch()
         version = QLabel(f"ShellHunt Desktop\nv{APP_VERSION}")
         version.setObjectName("Muted")
@@ -154,9 +185,22 @@ class ShellHuntWindow(QMainWindow):
 
         content = QWidget()
         self.content_layout = QVBoxLayout(content)
-        self.content_layout.setContentsMargins(28, 24, 28, 22)
+        self.content_layout.setContentsMargins(30, 22, 30, 20)
         self.content_layout.setSpacing(18)
         outer.addWidget(content, 1)
+
+        topbar = QFrame()
+        topbar.setObjectName("TopBar")
+        topbar_layout = QHBoxLayout(topbar)
+        topbar_layout.setContentsMargins(18, 12, 18, 12)
+        eyebrow = QLabel("SHELLHUNT  /  SECURITY WORKSPACE")
+        eyebrow.setObjectName("Eyebrow")
+        topbar_layout.addWidget(eyebrow)
+        topbar_layout.addStretch()
+        read_only = QLabel("●  LOCAL  •  READ-ONLY")
+        read_only.setObjectName("StatusPill")
+        topbar_layout.addWidget(read_only)
+        self.content_layout.addWidget(topbar)
 
         self.pages = QStackedWidget()
         self.content_layout.addWidget(self.pages)
