@@ -24,7 +24,7 @@ jobs:
           cp -a archive/*/. source/
         working-directory: .
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - name: Run core unit tests
@@ -45,7 +45,7 @@ jobs:
           unzip -q source.zip -d archive
           cp -a archive/*/. source/
         working-directory: .
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Install GUI dependency
