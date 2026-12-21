@@ -33,7 +33,7 @@ jobs:
 
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -52,7 +52,7 @@ jobs:
 
       - name: Build standalone desktop application
         run: |
-          pyinstaller --noconfirm --clean --windowed --name ShellHunt --collect-all PySide6 --collect-all shiboken6 shellhunt_gui.py
+          pyinstaller --noconfirm --clean --windowed --name ShellHunt  shellhunt_gui.py
 
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
@@ -65,7 +65,7 @@ jobs:
         shell: pwsh
 
       - name: Upload Windows installer and portable application
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ShellHunt-Windows-v3.2.0
           path: |
