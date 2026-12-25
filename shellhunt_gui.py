@@ -798,8 +798,21 @@ class ShellHuntWindow(QMainWindow):
         self.card_high.set_value(sum(r.risk == "High" for r in flagged))
         self.card_medium.set_value(sum(r.risk == "Medium" for r in flagged))
         self.card_low.set_value(sum(r.risk == "Low" for r in flagged))
-        self.risk_trend.set_values([r.score for r in flagged[:12]])
+        self.risk_trend.set_values([r.score for r in flagged[:20]])
         risk_counts = {name: sum(r.risk == name for r in flagged) for name in ("High", "Medium", "Low")}
+        self.risk_donut.set_counts(risk_counts)
+        risk_total = max(1, sum(risk_counts.values()))
+        for name, count_label in self.risk_legend.items():
+            count = risk_counts[name]
+            count_label.setText(f"{count}  •  {100 * count / risk_total:.1f}%")
+        activity = [
+            f"✓  Scan completed • {len(self.results)} supported files inspected",
+            f"●  {len(flagged)} files contained heuristic indicators",
+            f"▲  {risk_counts['High']} high-risk triage items",
+            f"◈  Custom rules: {'loaded' if self.rules_path else 'default rules'}",
+        ]
+        for label, message in zip(self.recent_activity_labels, activity):
+            label.setText(message)
         risk_max = max(1, len(flagged))
         for name, (bar, count) in self.risk_bars.items():
             count.setText(str(risk_counts[name]))
