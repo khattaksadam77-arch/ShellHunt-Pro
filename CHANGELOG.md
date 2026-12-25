@@ -1,4 +1,4 @@
-# Changelog
+# Changelog\n\n## [3.3.0] - Unreleased\n\n- Added a custom ShellHunt shield mark and branded sidebar title.\n- Added a per-file risk score line chart based on the latest scan results.\n- Added workspace settings for motion effects and accent color.\n- Added animated page transitions and feedback for setting changes.\n- Updated the Windows build artifact and installer version to 3.3.0.\n\n# Changelog
 
 ## Unreleased — Desktop interface redesign
 
