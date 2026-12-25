@@ -13,7 +13,7 @@ Only scan folders you own or are explicitly authorized to inspect.
 ### Install the ready-made desktop setup (recommended)
 
 The v3.1.0 Windows installer is published permanently on GitHub Releases:
-1. Download [`ShellHunt-Setup-3.1.0-Windows-x64.exe`](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/download/v3.1.0/ShellHunt-Setup-3.1.0-Windows-x64.exe) from the [v3.1.0 Release page](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/tag/v3.1.0).
+1. Download [`ShellHunt-Setup-3.1.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v3.1.0/ShellHunt-Setup-3.1.0-Windows-x64.exe) from the [v3.1.0 Release page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v3.1.0).
 2. Optionally verify the SHA-256 checksum: `933fa93475b72bd3709795f2b7f719246545c01635b4f5ca4f8f742d43b8d6a6`.
 3. Run the `.exe`. If SmartScreen appears, confirm the download came from this official GitHub Release. The installer is not code-signed, so Windows may display an unrecognized-publisher warning.
 4. Follow the setup wizard. It installs for the current Windows user, adds a Start Menu shortcut, optionally creates a Desktop shortcut, and offers to launch ShellHunt.

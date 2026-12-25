@@ -12,9 +12,9 @@ ShellHunt-Pro is a defensive, read-only static-analysis tool for identifying sus
 
 ### Download
 
-[**Download ShellHunt-Setup-3.3.0-Windows-x64.exe**](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/download/v3.3.0/ShellHunt-Setup-3.3.0-Windows-x64.exe)
+[**Download ShellHunt-Setup-3.3.0-Windows-x64.exe**](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v3.3.0/ShellHunt-Setup-3.3.0-Windows-x64.exe)
 
-The installer is published as a permanent asset on the [v3.3.0 GitHub Release](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/tag/v3.3.0). Do not use the source-code ZIP or temporary Actions artifact as the Windows installer.
+The installer is published as a permanent asset on the [v3.3.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v3.3.0). Do not use the source-code ZIP or temporary Actions artifact as the Windows installer.
 
 **SHA-256:** published with the v3.3.0 release assets; verify the downloaded installer against the checksum shown on the release page.
 
@@ -32,8 +32,8 @@ The installer bundles the Python and GUI runtime; a separate Python installation
 
 ## Source code
 
-- [GitHub repository](https://github.com/khattaksadam77-arch/ShellHunt-Pro)
-- [Download source ZIP](https://github.com/khattaksadam77-arch/ShellHunt-Pro/archive/refs/heads/main.zip)
+- [GitHub repository](https://github.com/zohaibanwar77/ShellHunt-Pro)
+- [Download source ZIP](https://github.com/zohaibanwar77/ShellHunt-Pro/archive/refs/heads/main.zip)
 - [Full installation guide](INSTALL.md)
 - [User guide](USER_GUIDE.md)
 - [MIT License](LICENSE)

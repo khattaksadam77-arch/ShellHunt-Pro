@@ -8,7 +8,7 @@
 - Internet access for first-time GUI dependency installation.
 
 ## Windows — recommended installer
-1. Download [`ShellHunt-Setup-3.3.0-Windows-x64.exe`](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/download/v3.3.0/ShellHunt-Setup-3.3.0-Windows-x64.exe) from the [v3.3.0 GitHub Release](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/tag/v3.3.0).
+1. Download [`ShellHunt-Setup-3.3.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v3.3.0/ShellHunt-Setup-3.3.0-Windows-x64.exe) from the [v3.3.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v3.3.0).
 2. Optionally verify the SHA-256 checksum published with the v3.3.0 release assets.
 3. Run the installer and follow the setup wizard. It installs for the current user, creates a Start Menu entry, and offers an optional Desktop shortcut.
 4. Launch **ShellHunt Desktop** from the Start Menu or Desktop. The bundled application does not require a separate Python installation.
@@ -37,7 +37,7 @@ If `py` is unavailable, replace it with `python`.
 ## Linux / Kali
 
 ```bash
-git clone https://github.com/khattaksadam77-arch/ShellHunt-Pro.git
+git clone https://github.com/zohaibanwar77/ShellHunt-Pro.git
 cd ShellHunt-Pro
 python3 -m venv .venv
 source .venv/bin/activate

@@ -11,7 +11,7 @@ from . import __version__
 from .scanner import DEFAULT_WEIGHTS, FileResult
 
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
-REPOSITORY_URL = "https://github.com/khattaksadam77-arch/ShellHunt-Pro"
+REPOSITORY_URL = "https://github.com/zohaibanwar77/ShellHunt-Pro"
 
 _CATEGORY_DESCRIPTIONS = {
     "command_execution": "Shell or process command execution API/pattern.",
