@@ -388,6 +388,10 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
       </ul>
     </div>
   </div>
+  <div class="copy">
+    <h4 style="margin:0 0 8px;color:var(--text)">Code signing policy</h4>
+    Free code signing provided by <a href="https://about.signpath.io/">SignPath.io</a>, certificate by <a href="https://signpath.org/">SignPath Foundation</a>. Only the Windows installer and packaged app built by GitHub Actions from tagged releases of the public repository are signed — never local builds. Author/Reviewer/Approver: Zohaib Anwar (@zohaibanwar77), MFA enabled. ShellHunt-Pro is defensive and read-only: it never executes or exploits scanned files, and collects no telemetry. <a href="https://github.com/zohaibanwar77/ShellHunt-Pro/blob/main/docs/CODE_SIGNING.md">Full policy</a>
+  </div>
   <div class="copy">ShellHunt-Pro v3.3.0 · Defensive PHP web shell detection &amp; static security analysis · MIT License · Read-only scanning — a clean result is not a guarantee a server is safe.</div>
 </footer>
 
