@@ -1,9 +1,14 @@
 import base64,json,tempfile,unittest
 from pathlib import Path
+from shellhunt import __version__
 from shellhunt.scanner import Finding,analyze_content,calculate_score,compare_baseline,create_baseline,load_rules,risk_label,scan_directory,shannon_entropy
 from shellhunt.reporting import build_report,write_html_report
 
 class ShellHuntTests(unittest.TestCase):
+ def test_report_uses_central_package_version(self):
+  with tempfile.TemporaryDirectory() as temp:
+   report=build_report(Path(temp),[])
+   self.assertEqual(report["version"],__version__)
  def test_entropy_empty_and_repeated(self):
   self.assertEqual(shannon_entropy(""),0.0)
   self.assertEqual(shannon_entropy("aaaaaaaa"),0.0)
