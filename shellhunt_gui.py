@@ -208,7 +208,9 @@ class ShellHuntWindow(QMainWindow):
         self.thread: QThread | None = None
         self.worker: ScanWorker | None = None
         self.cancel_event: Event | None = None
-        self.chart_animations = []\n        self.motion_enabled = True\n        self.accent_color = '#20c8ff'
+        self.chart_animations = []
+        self.motion_enabled = True
+        self.accent_color = '#20c8ff'
 
         central = QWidget()
         self.setCentralWidget(central)
