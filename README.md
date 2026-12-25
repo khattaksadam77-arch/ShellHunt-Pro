@@ -1,8 +1,10 @@
 # ShellHunt-Pro
 
-**Defensive web-shell and suspicious script static analysis for Windows, Linux and macOS.**
+**Defensive PHP web shell detection and web shell scanner — static security analysis for Windows, Linux and macOS.**
 
-ShellHunt recursively inspects supported files for suspicious indicators. It is designed for authorized defensive triage: scanned content is read as data and is never executed, edited, deleted or quarantined.
+ShellHunt-Pro is a free, open-source defensive security tool that recursively inspects supported files for suspicious indicators, with a Windows desktop GUI, a CLI with CI `--fail-on` exit codes, SARIF export and allowlist suppression. It is designed for authorized defensive triage: scanned content is read as data and is never executed, edited, deleted or quarantined.
+
+🌐 **Website:** https://khattaksadam77-arch.github.io/ShellHunt-Pro/
 
 [![Download](https://img.shields.io/badge/Download-Windows%20Installer-blue?logo=windows)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases)
 [![Tests](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml)
