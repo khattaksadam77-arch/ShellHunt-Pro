@@ -5,7 +5,7 @@ on:
   push:
     branches:
       - main
-      - feature/professional-desktop-ui
+      - feature/professional-desktop-ui\n      - feature/neon-dashboard-v3.3.0
     tags:
       - "v*"
 
