@@ -3,7 +3,6 @@ layout: none
 title: "ShellHunt-Pro — PHP Web Shell Detection & Web Shell Scanner"
 description: "ShellHunt-Pro is a free, open-source defensive security tool for PHP web shell detection and static security analysis. Web shell scanner with Windows desktop GUI, CLI, SARIF export, allowlist and CI exit codes."
 ---
-<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -12,16 +11,16 @@ description: "ShellHunt-Pro is a free, open-source defensive security tool for P
 <meta name="description" content="ShellHunt-Pro is a free, open-source defensive security tool for PHP web shell detection and static security analysis. Web shell scanner with Windows desktop GUI, CLI, SARIF export, allowlist and CI exit codes.">
 <meta name="keywords" content="php web shell detection, web shell scanner, static security analysis, defensive security tool, malware detection, SARIF, incident response, blue team, windows security tool">
 <meta name="author" content="Zohaib Anwar">
-<link rel="canonical" href="https://khattaksadam77-arch.github.io/ShellHunt-Pro/">
+<link rel="canonical" href="https://zohaibanwar77.github.io/ShellHunt-Pro/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ShellHunt-Pro — PHP Web Shell Detection &amp; Static Security Analysis">
 <meta property="og:description" content="Free open-source web shell scanner with neon Windows GUI, CLI, SARIF export and CI exit codes. Read-only static analysis — scanned files are never executed.">
-<meta property="og:url" content="https://khattaksadam77-arch.github.io/ShellHunt-Pro/">
-<meta property="og:image" content="https://khattaksadam77-arch.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v3.3.png">
+<meta property="og:url" content="https://zohaibanwar77.github.io/ShellHunt-Pro/">
+<meta property="og:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v3.3.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ShellHunt-Pro — PHP Web Shell Detection &amp; Web Shell Scanner">
 <meta name="twitter:description" content="Defensive PHP web shell detection and static security analysis. Windows GUI + CLI, SARIF, allowlist, CI-ready.">
-<meta name="twitter:image" content="https://khattaksadam77-arch.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v3.3.png">
+<meta name="twitter:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v3.3.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4 88 22 82 62 50 94 18 62 12 22Z' fill='%230a1c38' stroke='%2320c8ff' stroke-width='6'/%3E%3Cpath d='M34 50l11 11 22-24' fill='none' stroke='%23a8f1ff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -214,7 +213,7 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
       <a href="#cli">CLI</a>
       <a href="#faq">FAQ</a>
     </div>
-    <a class="btn btn-primary" href="https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/download/v3.3.0/ShellHunt-Setup-3.3.0-Windows-x64.exe">Download v3.3.0</a>
+    <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v3.3.0/ShellHunt-Setup-3.3.0-Windows-x64.exe">Download v3.3.0</a>
   </div>
 </nav>
 
@@ -233,8 +232,8 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
       <span class="badge">MIT License</span>
     </div>
     <div class="cta">
-      <a class="btn btn-primary" href="https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/download/v3.3.0/ShellHunt-Setup-3.3.0-Windows-x64.exe">⬇ Download for Windows</a>
-      <a class="btn btn-ghost" href="https://github.com/khattaksadam77-arch/ShellHunt-Pro">View on GitHub</a>
+      <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v3.3.0/ShellHunt-Setup-3.3.0-Windows-x64.exe">⬇ Download for Windows</a>
+      <a class="btn btn-ghost" href="https://github.com/zohaibanwar77/ShellHunt-Pro">View on GitHub</a>
     </div>
     <p class="hero-note">Windows 10/11 x64 · per-user install · no separate Python required · free &amp; open source</p>
 
@@ -335,7 +334,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
     </details>
     <details>
       <summary>Is ShellHunt-Pro free and open source?</summary>
-      <div class="ans">Yes. ShellHunt-Pro is free and open source under the MIT license. The full source code, issues and releases are on <a href="https://github.com/khattaksadam77-arch/ShellHunt-Pro">GitHub</a>.</div>
+      <div class="ans">Yes. ShellHunt-Pro is free and open source under the MIT license. The full source code, issues and releases are on <a href="https://github.com/zohaibanwar77/ShellHunt-Pro">GitHub</a>.</div>
     </details>
     <details>
       <summary>Does it support Windows?</summary>
@@ -360,8 +359,8 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
     <h2>Get ShellHunt-Pro v3.3.0</h2>
     <p>Windows installer with the full neon desktop GUI — Quick Scan, full Scan Report, risk charts and findings evidence. Free and open source under the MIT license.</p>
     <div class="cta">
-      <a class="btn btn-primary" href="https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/download/v3.3.0/ShellHunt-Setup-3.3.0-Windows-x64.exe">⬇ ShellHunt-Setup-3.3.0-Windows-x64.exe</a>
-      <a class="btn btn-ghost" href="https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases">All releases</a>
+      <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v3.3.0/ShellHunt-Setup-3.3.0-Windows-x64.exe">⬇ ShellHunt-Setup-3.3.0-Windows-x64.exe</a>
+      <a class="btn btn-ghost" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases">All releases</a>
     </div>
   </div>
 </main>
@@ -375,17 +374,17 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
     <div>
       <h4>Project</h4>
       <ul>
-        <li><a href="https://github.com/khattaksadam77-arch/ShellHunt-Pro">GitHub repository</a></li>
-        <li><a href="https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/tag/v3.3.0">v3.3.0 release</a></li>
-        <li><a href="https://github.com/users/khattaksadam77-arch/projects/2">Roadmap project</a></li>
+        <li><a href="https://github.com/zohaibanwar77/ShellHunt-Pro">GitHub repository</a></li>
+        <li><a href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v3.3.0">v3.3.0 release</a></li>
+        <li><a href="https://github.com/users/zohaibanwar77/projects/2">Roadmap project</a></li>
       </ul>
     </div>
     <div>
       <h4>Community</h4>
       <ul>
-        <li><a href="https://github.com/khattaksadam77-arch/ShellHunt-Pro/discussions">Discussions</a></li>
-        <li><a href="https://github.com/khattaksadam77-arch/ShellHunt-Pro/issues">Issues</a></li>
-        <li><a href="https://github.com/khattaksadam77-arch">Author profile</a></li>
+        <li><a href="https://github.com/zohaibanwar77/ShellHunt-Pro/discussions">Discussions</a></li>
+        <li><a href="https://github.com/zohaibanwar77/ShellHunt-Pro/issues">Issues</a></li>
+        <li><a href="https://github.com/zohaibanwar77">Author profile</a></li>
       </ul>
     </div>
   </div>

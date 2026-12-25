@@ -45,10 +45,10 @@ gui = ["PySide6>=6.7,<7"]
 shellhunt = "shellhunt.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/khattaksadam77-arch/ShellHunt-Pro"
-Repository = "https://github.com/khattaksadam77-arch/ShellHunt-Pro"
-Issues = "https://github.com/khattaksadam77-arch/ShellHunt-Pro/issues"
-Changelog = "https://github.com/khattaksadam77-arch/ShellHunt-Pro/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/zohaibanwar77/ShellHunt-Pro"
+Repository = "https://github.com/zohaibanwar77/ShellHunt-Pro"
+Issues = "https://github.com/zohaibanwar77/ShellHunt-Pro/issues"
+Changelog = "https://github.com/zohaibanwar77/ShellHunt-Pro/blob/main/CHANGELOG.md"
 
 [tool.setuptools.dynamic]
 version = {attr = "shellhunt._version.__version__"}
