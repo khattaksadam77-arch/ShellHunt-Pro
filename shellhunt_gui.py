@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import math
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from threading import Event
@@ -13,7 +14,8 @@ try:
     from PySide6.QtWidgets import (
         QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
         QMainWindow, QMessageBox, QPushButton, QProgressBar, QStackedWidget, QButtonGroup,
-        QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox, QLineEdit, QGraphicsOpacityEffect
+        QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox, QLineEdit, QGraphicsOpacityEffect,
+        QGridLayout, QScrollArea, QSizePolicy
     )
 except ModuleNotFoundError as exc:
     if exc.name and exc.name.startswith("PySide6"):
@@ -48,7 +50,7 @@ QLabel#Brand { color:#f7faff; font-size:22px; font-weight:800; padding:2px 3px; 
 QLabel#BrandAccent { color:#25c7ff; font-size:11px; font-weight:700; }
 QLabel#Muted { color:#8294ad; }
 QLabel#PageTitle { color:#f4f7fc; font-size:27px; font-weight:700; }
-QLabel#Metric { color:#f5f8ff; font-size:30px; font-weight:750; }
+QLabel#Metric { color:#f5f8ff; font-size:26px; font-weight:750; }
 QLabel#Eyebrow { color:#8ea2bd; font-size:10px; font-weight:700; }
 QLabel#Badge { color:#fff; background:#e8264a; border-radius:9px; padding:1px 7px; font-size:11px; font-weight:800; }
 QFrame#SystemCard { background:#07231f; border:1px solid #0d7a5c; border-radius:13px; }
@@ -64,9 +66,17 @@ QFrame#MetricCard { padding:3px; }
 QPushButton { background:#182941; color:#dce7f5; border:1px solid #2a405d; border-radius:9px; padding:10px 15px; font-weight:650; }
 QPushButton:hover { background:#203653; border-color:#3b587b; }
 QPushButton:pressed { background:#142238; }
-QPushButton#Primary { background:#147cce; color:#fff; border:1px solid #2699ed; }
-QPushButton#Primary:hover { background:#218fe2; }
+QPushButton#Primary { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #087fca,stop:1 #5228b8); color:#fff; border:1px solid #28baff; }
+QPushButton#Primary:hover { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #0a9be8,stop:1 #6a3ee0); }
 QPushButton#Primary:pressed { background:#1068b0; }
+QPushButton#StopButton { background:#3a1220; color:#ff8fa8; border:1px solid #8a2440; }
+QPushButton#StopButton:hover { background:#4d1629; border-color:#e8264a; }
+QLabel#Verdict { font-size:13px; font-weight:800; padding:5px 12px; border-radius:9px; }
+QLabel#StatValue { color:#f5f8ff; font-size:15px; font-weight:800; }
+QLabel#StatLabel { color:#8294ad; font-size:10px; font-weight:700; }
+QTableWidget#ReportTable { background:#081426; border:1px solid #1c3559; border-radius:9px; }
+QTableWidget#ReportTable::item { padding:4px 8px; }
+QScrollArea { border:0; background:transparent; }
 QPushButton#NavButton { background:transparent; color:#9aabc2; border:1px solid transparent; border-radius:9px; text-align:left; padding:12px 14px; font-weight:600; }
 QPushButton#NavButton:hover { background:#14243a; color:#eaf2ff; }
 QPushButton#NavButton:checked { color:#fff; background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #087fca,stop:1 #5228b8); border:1px solid #28baff; }
@@ -162,7 +172,7 @@ class Sparkline(QWidget):
         super().__init__(parent)
         self.accent = QColor(accent)
         self.values = []
-        self.setFixedHeight(26)
+        self.setFixedHeight(14)
 
     def set_values(self, values):
         self.values = [max(0, min(100, int(v))) for v in values]
@@ -201,11 +211,12 @@ class MetricCard(QFrame):
         self.setObjectName("MetricCard")
         self.accent = accent
         layout = QVBoxLayout(self)
-        layout.setSpacing(3)
+        layout.setSpacing(2)
+        layout.setContentsMargins(10, 7, 10, 7)
         top = QHBoxLayout()
         tile = QLabel(icon)
         tile.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        tile.setFixedSize(38, 38)
+        tile.setFixedSize(32, 32)
         c = QColor(accent)
         tile.setStyleSheet(f"background:rgba({c.red()},{c.green()},{c.blue()},38); color:{accent}; border:1px solid {accent}; border-radius:10px; font-size:18px; font-weight:800;")
         top.addWidget(tile)
@@ -214,12 +225,16 @@ class MetricCard(QFrame):
         caption.setStyleSheet("color:#c7d5ea; font-size:12px; font-weight:650;")
         top.addWidget(caption, 1)
         layout.addLayout(top)
+        bottom = QHBoxLayout()
+        bottom.setSpacing(8)
         self.value = QLabel(value)
         self.value.setObjectName("Metric")
-        layout.addWidget(self.value)
+        bottom.addWidget(self.value)
         self.sublabel = QLabel("No scan yet")
         self.sublabel.setObjectName("Muted")
-        layout.addWidget(self.sublabel)
+        self.sublabel.setWordWrap(True)
+        bottom.addWidget(self.sublabel, 1)
+        layout.addLayout(bottom)
         self.sparkline = Sparkline(accent)
         layout.addWidget(self.sparkline)
 
@@ -307,7 +322,7 @@ class BrandMark(QWidget):
     """Neon shield logo with a hooded analyst and magnifier, drawn in vector."""
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setFixedSize(150, 150)
+        self.setFixedSize(118, 118)
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -320,7 +335,7 @@ class RiskTrendChart(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.values = []
-        self.setMinimumHeight(205)
+        self.setMinimumHeight(92)
 
     def set_values(self, values):
         self.values = [max(0, min(100, int(v))) for v in values[:20]]
@@ -398,7 +413,7 @@ class RiskDonutChart(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.counts = {"High": 0, "Medium": 0, "Low": 0}
-        self.setMinimumSize(180, 180)
+        self.setMinimumSize(92, 92)
 
     def set_counts(self, counts):
         self.counts = dict(counts)
@@ -422,12 +437,12 @@ class RiskDonutChart(QWidget):
                 painter.drawArc(rect, start, span)
                 start += span
         painter.setPen(QColor("#f5f8ff"))
-        painter.setFont(QFont("Segoe UI", 17, QFont.Weight.Bold))
-        painter.drawText(self.rect().adjusted(0, -3, 0, -3), Qt.AlignmentFlag.AlignCenter, f"{(100 * max(values) / total):.1f}%" if total else "0")
+        painter.setFont(QFont("Segoe UI", 15, QFont.Weight.Bold))
+        painter.drawText(self.rect().adjusted(0, -9, 0, -9), Qt.AlignmentFlag.AlignCenter, f"{(100 * max(values) / total):.1f}%" if total else "0")
         painter.setFont(QFont("Segoe UI", 9))
         painter.setPen(QColor("#9aacc6"))
         largest = ("High", "Medium", "Low")[values.index(max(values))] if total else ""
-        painter.drawText(self.rect().adjusted(0, 25, 0, 25), Qt.AlignmentFlag.AlignCenter, f"{largest} Risk" if total else "No scan yet")
+        painter.drawText(self.rect().adjusted(0, 15, 0, 15), Qt.AlignmentFlag.AlignCenter, f"{largest} Risk" if total else "No scan yet")
         painter.end()
 
 
@@ -449,6 +464,10 @@ class ShellHuntWindow(QMainWindow):
         self.motion_enabled = True
         self.accent_color = '#20c8ff'
         self.last_scan_at: datetime | None = None
+        self.scan_started_at: datetime | None = None
+        self._scan_started_mono: float | None = None
+        self.scan_duration_s: float | None = None
+        self.scan_origin = "scanner"
         self.activity_events: list[tuple[str, str, datetime]] = []
 
         central = QWidget()
@@ -462,7 +481,7 @@ class ShellHuntWindow(QMainWindow):
         sidebar.setFixedWidth(250)
         side = QVBoxLayout(sidebar)
         side.setContentsMargins(18, 22, 18, 18)
-        side.setSpacing(12)
+        side.setSpacing(8)
         logo_row = QHBoxLayout()
         logo_row.addStretch()
         self.brand_mark = BrandMark()
@@ -475,7 +494,7 @@ class ShellHuntWindow(QMainWindow):
         sub.setObjectName("Muted")
         sub.setAlignment(Qt.AlignmentFlag.AlignCenter)
         side.addWidget(sub)
-        side.addSpacing(24)
+        side.addSpacing(10)
 
         self.dashboard_nav = QPushButton("▦   Overview")
         self.scan_nav = QPushButton("⌕   File Scanner")
@@ -495,7 +514,7 @@ class ShellHuntWindow(QMainWindow):
         for button in (self.dashboard_nav, self.scan_nav, self.results_nav, self.reports_nav, self.custom_rules_nav, self.settings_nav):
             button.setObjectName("NavButton")
             button.setCheckable(True)
-            button.setMinimumHeight(46)
+            button.setMinimumHeight(40)
             self.nav_group.addButton(button)
             if button is self.results_nav:
                 row = QHBoxLayout()
@@ -512,7 +531,7 @@ class ShellHuntWindow(QMainWindow):
         self.custom_rules_nav.clicked.connect(self._open_custom_rules)
         self.settings_nav.clicked.connect(lambda: self._navigate(3))
         self.reports_nav.clicked.connect(self.export_reports)
-        self.help_nav.setMinimumHeight(46)
+        self.help_nav.setMinimumHeight(40)
         self.help_nav.setObjectName("NavButton")
         self.help_nav.clicked.connect(self.show_help)
         side.addWidget(self.help_nav)
@@ -537,7 +556,7 @@ class ShellHuntWindow(QMainWindow):
 
         content = QWidget()
         self.content_layout = QVBoxLayout(content)
-        self.content_layout.setContentsMargins(24, 20, 24, 14)
+        self.content_layout.setContentsMargins(18, 14, 18, 10)
         self.content_layout.setSpacing(18)
         outer.addWidget(content, 1)
 
@@ -589,6 +608,9 @@ class ShellHuntWindow(QMainWindow):
 
     def _navigate(self, index: int):
         self.pages.setCurrentIndex(index)
+        for nav_index, button in enumerate(
+                (self.dashboard_nav, self.scan_nav, self.results_nav, self.settings_nav)):
+            button.setChecked(nav_index == index)
         if self.motion_enabled:
             self.page_opacity.setOpacity(0.72)
             animation = QPropertyAnimation(self.page_opacity, b"opacity", self)
@@ -651,7 +673,8 @@ class ShellHuntWindow(QMainWindow):
 
     def _change_accent(self, index):
         self.accent_color = self.accent_selector.itemData(index)
-        self.scan_button.setStyleSheet(f"QPushButton#Primary {{ background:{self.accent_color}; color:#fff; border:1px solid {self.accent_color}; }}")
+        for button in (self.scan_button, self.quick_scan_button):
+            button.setStyleSheet(f"QPushButton#Primary {{ background:{self.accent_color}; color:#fff; border:1px solid {self.accent_color}; }}")
         self._pulse_control(self.accent_selector)
         self.statusBar().showMessage(f"Accent theme changed to {self.accent_selector.currentText()}", 2500)
 
@@ -665,17 +688,162 @@ class ShellHuntWindow(QMainWindow):
         layout.addWidget(subtitle_label)
         return layout
 
+    def _build_quick_scan(self) -> QFrame:
+        """Compact scan controls on Overview, sharing scanner state/logic."""
+        panel = QFrame()
+        panel.setObjectName("Panel")
+        box = QVBoxLayout(panel)
+        box.setContentsMargins(14, 7, 14, 7)
+        box.setSpacing(4)
+        row = QHBoxLayout()
+        row.setSpacing(9)
+        title = QLabel("⌕   Quick Scan")
+        title.setStyleSheet("font-size:15px;font-weight:800;color:#eaf5ff;")
+        row.addWidget(title)
+        self.quick_path = QLabel("No folder selected — choose a folder to scan")
+        self.quick_path.setObjectName("Muted")
+        self.quick_path.setToolTip("Selected scan folder (same selection as File Scanner)")
+        self.quick_path.setMinimumWidth(0)
+        self.quick_path.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        row.addWidget(self.quick_path, 1)
+        self.quick_rules_label = QLabel("Rules: Default")
+        self.quick_rules_label.setObjectName("Eyebrow")
+        row.addWidget(self.quick_rules_label)
+        self.quick_rules_button = QPushButton("Custom rules")
+        self.quick_rules_button.setToolTip("Optional: load a JSON file containing your own detection rules.")
+        self.quick_rules_button.clicked.connect(self.choose_rules)
+        row.addWidget(self.quick_rules_button)
+        self.quick_choose_button = QPushButton("📁  Browse folder")
+        self.quick_choose_button.clicked.connect(lambda: self.choose_folder(stay_on_overview=True))
+        row.addWidget(self.quick_choose_button)
+        self.quick_scan_button = QPushButton("▶   Start Scan")
+        self.quick_scan_button.setObjectName("Primary")
+        self.quick_scan_button.clicked.connect(lambda: self.start_scan(origin="overview"))
+        row.addWidget(self.quick_scan_button)
+        self.quick_stop_button = QPushButton("■   Stop")
+        self.quick_stop_button.setObjectName("StopButton")
+        self.quick_stop_button.setEnabled(False)
+        self.quick_stop_button.clicked.connect(self.stop_scan)
+        row.addWidget(self.quick_stop_button)
+        for button in (self.quick_rules_button, self.quick_choose_button,
+                       self.quick_scan_button, self.quick_stop_button):
+            button.setFixedHeight(34)
+        box.addLayout(row)
+        progress_row = QHBoxLayout()
+        progress_row.setSpacing(10)
+        self.quick_progress = QProgressBar()
+        self.quick_progress.setRange(0, 100)
+        self.quick_progress.setValue(0)
+        self.quick_progress.setTextVisible(False)
+        self.quick_progress.setFixedHeight(8)
+        progress_row.addWidget(self.quick_progress, 1)
+        self.quick_status = QLabel("Ready to scan")
+        self.quick_status.setObjectName("Muted")
+        self.quick_status.setMaximumWidth(300)
+        progress_row.addWidget(self.quick_status)
+        box.addLayout(progress_row)
+        return panel
+
+    def _build_scan_report(self) -> QFrame:
+        """Full scan-report result panel: verdict, stats grid, top findings."""
+        panel = QFrame()
+        panel.setObjectName("Panel")
+        box = QVBoxLayout(panel)
+        box.setContentsMargins(14, 8, 14, 8)
+        box.setSpacing(5)
+        header = QHBoxLayout()
+        title = QLabel("▤   Scan Report")
+        title.setStyleSheet("font-size:16px;font-weight:700;color:#eaf5ff;")
+        header.addWidget(title)
+        header.addStretch()
+        self.report_export_button = QPushButton("Export Reports")
+        self.report_export_button.clicked.connect(self.export_reports)
+        header.addWidget(self.report_export_button)
+        self.report_findings_button = QPushButton("View Findings  →")
+        self.report_findings_button.setObjectName("LinkButton")
+        self.report_findings_button.clicked.connect(lambda: self._navigate(2))
+        header.addWidget(self.report_findings_button)
+        box.addLayout(header)
+        self.report_verdict = QLabel("Run a scan to generate the full report")
+        self.report_verdict.setObjectName("Verdict")
+        self.report_verdict.setStyleSheet(
+            "color:#a9c3e2; background:#0d1d36; border:1px solid #24466e;")
+        box.addWidget(self.report_verdict)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(14)
+        grid.setVerticalSpacing(2)
+        self.report_stats = {}
+        stat_defs = [
+            ("scanned", "FILES SCANNED"), ("clean", "CLEAN FILES"),
+            ("flagged", "FLAGGED FILES"), ("indicators", "TOTAL INDICATORS"),
+            ("highest", "HIGHEST SCORE"), ("average", "AVG FLAGGED SCORE"),
+            ("duration", "SCAN DURATION"), ("rules", "RULES USED"),
+        ]
+        for index, (key, caption) in enumerate(stat_defs):
+            cell = QVBoxLayout()
+            cell.setSpacing(0)
+            value = QLabel("—")
+            value.setObjectName("StatValue")
+            label = QLabel(caption)
+            label.setObjectName("StatLabel")
+            cell.addWidget(value)
+            cell.addWidget(label)
+            grid.addLayout(cell, index // 4, index % 4)
+            self.report_stats[key] = value
+        box.addLayout(grid)
+        self.report_meta = QLabel("No scan yet — results, top findings and export will appear here.")
+        self.report_meta.setObjectName("Muted")
+        self.report_meta.setWordWrap(True)
+        box.addWidget(self.report_meta)
+        self.report_table = QTableWidget(0, 4)
+        self.report_table.setObjectName("ReportTable")
+        self.report_table.setHorizontalHeaderLabels(
+            ["Top findings — click to inspect", "Risk", "Score", "Top indicators"])
+        self.report_table.verticalHeader().setVisible(False)
+        self.report_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.report_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.report_table.setFixedHeight(104)
+        header_view = self.report_table.horizontalHeader()
+        header_view.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        header_view.setSectionResizeMode(1, QHeaderView.ResizeMode.Fixed)
+        header_view.setSectionResizeMode(2, QHeaderView.ResizeMode.Fixed)
+        header_view.setSectionResizeMode(3, QHeaderView.ResizeMode.Fixed)
+        self.report_table.setColumnWidth(1, 84)
+        self.report_table.setColumnWidth(2, 52)
+        self.report_table.setColumnWidth(3, 150)
+        self.report_table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.report_table.cellClicked.connect(self._open_report_finding)
+        box.addWidget(self.report_table)
+        return panel
+
+    def _open_report_finding(self, row: int, _column: int):
+        item = self.report_table.item(row, 0)
+        if item is None:
+            return
+        path = item.data(Qt.ItemDataRole.UserRole) or item.text()
+        self.filter_box.setCurrentText("All risk levels")
+        self.search_box.clear()
+        self.populate_table()
+        for index, result in enumerate(self.visible_results):
+            if result.path == path:
+                self.findings_table.selectRow(index)
+                self.findings_table.scrollToItem(self.findings_table.item(index, 0))
+                break
+        self._navigate(2)
+
     def _build_dashboard(self) -> QWidget:
         page = QWidget()
         layout = QVBoxLayout(page)
         layout.setContentsMargins(2, 2, 2, 2)
-        layout.setSpacing(13)
+        layout.setSpacing(8)
 
         title_row = QHBoxLayout()
         title_block = QVBoxLayout()
-        title_block.addWidget(GradientLabel("Security Overview", 28))
-        subtitle = QLabel("Local, read-only threat analysis for the files you choose to scan.")
+        title_block.setSpacing(0)
+        title_block.addWidget(GradientLabel("Security Overview", 24))
+        subtitle = QLabel("Local, read-only threat analysis — scan and full report on one page.")
         subtitle.setObjectName("Muted")
+        subtitle.setStyleSheet("font-size:12px;")
         title_block.addWidget(subtitle)
         title_row.addLayout(title_block)
         title_row.addStretch()
@@ -683,6 +851,7 @@ class ShellHuntWindow(QMainWindow):
         self.dashboard_status.setObjectName("StatusPill")
         title_row.addWidget(self.dashboard_status, 0, Qt.AlignmentFlag.AlignVCenter)
         layout.addLayout(title_row)
+        layout.addWidget(self._build_quick_scan())
 
         cards = QHBoxLayout()
         cards.setSpacing(12)
@@ -702,9 +871,10 @@ class ShellHuntWindow(QMainWindow):
         activity_panel = QFrame()
         activity_panel.setObjectName("Panel")
         activity_layout = QVBoxLayout(activity_panel)
+        activity_layout.setContentsMargins(12, 8, 12, 8)
         activity_header = QHBoxLayout()
         activity_title = QLabel("ϟ   Scan Activity")
-        activity_title.setStyleSheet("font-size:16px;font-weight:700;color:#eaf5ff;")
+        activity_title.setStyleSheet("font-size:15px;font-weight:700;color:#eaf5ff;")
         activity_header.addWidget(activity_title)
         activity_header.addStretch()
         self.activity_range = QLabel("CURRENT SCAN  •  FILE RISK SCORES")
@@ -718,8 +888,9 @@ class ShellHuntWindow(QMainWindow):
         risk_panel = QFrame()
         risk_panel.setObjectName("Panel")
         risk_layout = QVBoxLayout(risk_panel)
+        risk_layout.setContentsMargins(12, 8, 12, 8)
         risk_heading = QLabel("◈   Risk Distribution")
-        risk_heading.setStyleSheet("font-size:16px;font-weight:700;color:#eaf5ff;")
+        risk_heading.setStyleSheet("font-size:15px;font-weight:700;color:#eaf5ff;")
         risk_layout.addWidget(risk_heading)
         risk_body = QHBoxLayout()
         self.risk_donut = RiskDonutChart()
@@ -746,12 +917,17 @@ class ShellHuntWindow(QMainWindow):
 
         bottom = QHBoxLayout()
         bottom.setSpacing(14)
+        bottom.addWidget(self._build_scan_report(), 9)
+
+        side_column = QVBoxLayout()
+        side_column.setSpacing(14)
         recent_panel = QFrame()
         recent_panel.setObjectName("Panel")
         recent_layout = QVBoxLayout(recent_panel)
+        recent_layout.setContentsMargins(12, 9, 12, 9)
         recent_header = QHBoxLayout()
         recent_title = QLabel("⚡   Recent Activity")
-        recent_title.setStyleSheet("font-size:16px;font-weight:700;color:#eaf5ff;")
+        recent_title.setStyleSheet("font-size:15px;font-weight:700;color:#eaf5ff;")
         recent_header.addWidget(recent_title)
         recent_header.addStretch()
         view_all = QPushButton("View All  →")
@@ -760,22 +936,25 @@ class ShellHuntWindow(QMainWindow):
         recent_header.addWidget(view_all)
         recent_layout.addLayout(recent_header)
         self.recent_activity_labels = []
-        for _ in range(5):
+        for _ in range(4):
             line = QLabel("•  No scan activity yet")
             line.setObjectName("Muted")
+            line.setWordWrap(True)
             recent_layout.addWidget(line)
             self.recent_activity_labels.append(line)
-        bottom.addWidget(recent_panel, 1)
+        side_column.addWidget(recent_panel, 1)
 
         updates_panel = QFrame()
         updates_panel.setObjectName("Panel")
         updates_layout = QVBoxLayout(updates_panel)
+        updates_layout.setContentsMargins(12, 9, 12, 9)
+        updates_layout.setSpacing(5)
         updates_header = QHBoxLayout()
         updates_title = QLabel("🚀   Latest Updates")
-        updates_title.setStyleSheet("font-size:16px;font-weight:700;color:#eaf5ff;")
+        updates_title.setStyleSheet("font-size:15px;font-weight:700;color:#eaf5ff;")
         updates_header.addWidget(updates_title)
         updates_header.addStretch()
-        changelog_button = QPushButton("View Changelog  →")
+        changelog_button = QPushButton("Changelog  →")
         changelog_button.setObjectName("LinkButton")
         changelog_button.clicked.connect(self.show_changelog)
         updates_header.addWidget(changelog_button)
@@ -784,23 +963,25 @@ class ShellHuntWindow(QMainWindow):
         version_pill = QLabel(f"v{APP_VERSION}")
         version_pill.setObjectName("VersionPill")
         pill_row.addWidget(version_pill)
-        pill_row.addWidget(QLabel("Unreleased — GUI refresh + Phase 1 pro upgrade"), 1)
+        pill_row.addWidget(QLabel("Unreleased — Quick Scan + full Scan Report on Overview"), 1)
         updates_layout.addLayout(pill_row)
-        updates = [
-            "✓  Reference-matched neon dashboard (real scan data only)",
-            "✓  CI --fail-on exit codes, SARIF export and allowlist",
-            "✓  Context signals no longer flag clean files",
-            "✓  HTML reports show finding line numbers",
+        for item in (
+            "✓  Scan directly from Overview; full report result below",
             "✓  Same GUI source ships in the Windows installer EXE",
-        ]
-        for item in updates:
+        ):
             label = QLabel(item)
             label.setObjectName("Muted")
+            label.setWordWrap(True)
             updates_layout.addWidget(label)
-        bottom.addWidget(updates_panel, 1)
+        side_column.addWidget(updates_panel, 1)
+        bottom.addLayout(side_column, 4)
         layout.addLayout(bottom)
         layout.addStretch(1)
-        return page
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(page)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        return scroll
 
     def _build_scanner(self) -> QWidget:
         page = QWidget()
@@ -885,7 +1066,7 @@ class ShellHuntWindow(QMainWindow):
 
     def _log_activity(self, icon: str, text: str):
         self.activity_events.insert(0, (icon, text, datetime.now()))
-        del self.activity_events[5:]
+        del self.activity_events[4:]
         self._render_activity()
 
     def _render_activity(self):
@@ -908,13 +1089,15 @@ class ShellHuntWindow(QMainWindow):
             "• Windows installer EXE bundles this identical GUI source\n\n"
             "Full history: CHANGELOG.md in the repository.")
 
-    def choose_folder(self):
+    def choose_folder(self, stay_on_overview: bool = False):
         folder = QFileDialog.getExistingDirectory(self, "Select folder to scan")
         if folder:
             self.scan_root = Path(folder)
             self.selected_path.setText(str(self.scan_root))
+            self.quick_path.setText(str(self.scan_root))
             self._log_activity("📁", f"Folder selected: {self.scan_root.name}")
-            self.pages.setCurrentIndex(1)
+            if not stay_on_overview:
+                self._navigate(1)
 
     def choose_rules(self):
         file_name, _ = QFileDialog.getOpenFileName(self, "Select custom rules", "", "JSON rules (*.json)")
@@ -922,26 +1105,44 @@ class ShellHuntWindow(QMainWindow):
             try:
                 load_rules(Path(file_name))
                 self.rules_path = Path(file_name)
-                self.scan_status.setText(f"Custom rules loaded: {self.rules_path.name}")
+                self.quick_rules_label.setText(f"Rules: {self.rules_path.name}")
+                self._set_scan_status(f"Custom rules loaded: {self.rules_path.name}")
                 self._log_activity("⬡", "Custom rules loaded")
             except Exception as exc:
                 QMessageBox.critical(self, "Invalid rules", str(exc))
 
-    def start_scan(self):
+    def _set_scan_status(self, text: str):
+        self.scan_status.setText(text)
+        self.quick_status.setText(text)
+
+    def _sync_scan_controls(self, scanning: bool):
+        for button in (self.scan_button, self.quick_scan_button,
+                       self.choose_button, self.quick_choose_button,
+                       self.rules_button, self.quick_rules_button):
+            button.setEnabled(not scanning)
+        self.stop_button.setEnabled(scanning)
+        self.quick_stop_button.setEnabled(scanning)
+
+    def _set_progress(self, value: int, maximum: int):
+        for bar in (self.progress, self.quick_progress):
+            bar.setRange(0, maximum)
+            bar.setValue(value)
+
+    def start_scan(self, origin: str = "scanner"):
         if self.scan_root is None:
-            self.choose_folder()
+            self.choose_folder(stay_on_overview=origin == "overview")
         if self.scan_root is None:
             return
         if self.thread is not None and self.thread.isRunning():
             return
-        self.scan_button.setEnabled(False)
-        self.choose_button.setEnabled(False)
-        self.rules_button.setEnabled(False)
-        self.progress.setRange(0, 100)
-        self.progress.setValue(0)
-        self.stop_button.setEnabled(True)
+        self.scan_origin = origin
+        self.scan_started_at = datetime.now()
+        self._scan_started_mono = time.monotonic()
+        self.scan_duration_s = None
+        self._sync_scan_controls(scanning=True)
+        self._set_progress(0, 100)
         self.cancel_event = Event()
-        self.scan_status.setText("Preparing scan…")
+        self._set_scan_status("Preparing scan…")
         self.ready_label.setText("●  Scanning…")
         self._log_activity("ϟ", "Scan started")
         self.statusBar().showMessage(f"Scanning {self.scan_root}")
@@ -952,7 +1153,7 @@ class ShellHuntWindow(QMainWindow):
         self.worker.finished.connect(self.scan_finished)
         self.worker.failed.connect(self.scan_failed)
         self.worker.progress.connect(self.update_scan_progress)
-        self.worker.stopped.connect(lambda: self.scan_status.setText("Stopped by user • Partial results are shown below"))
+        self.worker.stopped.connect(lambda: self._set_scan_status("Stopped by user • Partial results are shown below"))
         self.worker.finished.connect(self.thread.quit)
         self.worker.failed.connect(self.thread.quit)
         self.worker.finished.connect(self.worker.deleteLater)
@@ -965,46 +1166,45 @@ class ShellHuntWindow(QMainWindow):
         if self.cancel_event is not None:
             self.cancel_event.set()
             self.stop_button.setEnabled(False)
-            self.scan_status.setText("Stopping safely… finishing the current file")
+            self.quick_stop_button.setEnabled(False)
+            self._set_scan_status("Stopping safely… finishing the current file")
             self.statusBar().showMessage("Stop requested; waiting for the current file operation to finish.")
 
     def update_scan_progress(self, done: int, total: int, current: str):
         if total > 0:
-            self.progress.setRange(0, total)
-            self.progress.setValue(min(done, total))
-            self.scan_status.setText(f"Scanning {done:,} / {total:,} files • {current}")
+            self._set_progress(min(done, total), total)
+            self._set_scan_status(f"Scanning {done:,} / {total:,} files • {current}")
         else:
-            self.progress.setRange(0, 1)
-            self.progress.setValue(1)
-            self.scan_status.setText("No supported files found" if current == "Complete" else current)
+            self._set_progress(1, 1)
+            self._set_scan_status("No supported files found" if current == "Complete" else current)
 
     def _reset_scan_controls(self):
-        self.scan_button.setEnabled(True)
-        self.choose_button.setEnabled(True)
-        self.rules_button.setEnabled(True)
-        self.stop_button.setEnabled(False)
-        self.progress.setRange(0, 100)
-        self.progress.setValue(100)
+        self._sync_scan_controls(scanning=False)
+        self._set_progress(100, 100)
 
     def scan_finished(self, results):
         self.results = results
         self.last_scan_at = datetime.now()
+        if self._scan_started_mono is not None:
+            self.scan_duration_s = max(0.0, time.monotonic() - self._scan_started_mono)
         self._reset_scan_controls()
         was_stopped = self.cancel_event is not None and self.cancel_event.is_set()
-        self.scan_status.setText(f"Stopped • {len(results)} partial results" if was_stopped else f"Completed • {len(results)} supported files inspected")
+        self._set_scan_status(f"Stopped • {len(results)} partial results" if was_stopped else f"Completed • {len(results)} supported files inspected")
         self.ready_label.setText("●  Ready for Scan")
         flagged_count = sum(1 for r in results if r.score > 0)
         self._log_activity("✓", f"Scan {'stopped' if was_stopped else 'completed'} — {len(results):,} files, {flagged_count:,} with indicators")
         self.statusBar().showMessage("Partial results ready for review." if was_stopped else "Scan completed. Review findings before taking action.")
         self.refresh_summary()
         self.populate_table()
-        self.pages.setCurrentIndex(2)
+        # Overview scans stay on Overview so the full Scan Report is visible;
+        # File Scanner scans keep the previous jump to Findings.
+        self._navigate(0 if self.scan_origin == "overview" else 2)
 
     def scan_failed(self, message: str):
         self.ready_label.setText("●  Ready for Scan")
         self._log_activity("⚠", "Scan failed")
         self._reset_scan_controls()
-        self.scan_status.setText("Scan failed")
+        self._set_scan_status("Scan failed")
         self.statusBar().showMessage("Scan failed")
         QMessageBox.critical(self, "Scan failed", message)
 
@@ -1021,6 +1221,76 @@ class ShellHuntWindow(QMainWindow):
         animation.setEasingCurve(QEasingCurve.Type.OutCubic)
         animation.start()
         self.chart_animations.append(animation)
+
+    def _refresh_scan_report(self, flagged, risk_counts):
+        """Populate the Overview Scan Report from real results only."""
+        total = len(self.results)
+        if self.last_scan_at is None:
+            self.report_verdict.setText("Run a scan to generate the full report")
+            self.report_verdict.setStyleSheet(
+                "color:#a9c3e2; background:#0d1d36; border:1px solid #24466e;")
+            for value in self.report_stats.values():
+                value.setText("—")
+            self.report_meta.setText(
+                "No scan yet — verdict, full statistics, top findings and export "
+                "will appear here after your first scan.")
+            self.report_table.setRowCount(0)
+            return
+        clean = total - len(flagged)
+        indicators = sum(len(r.findings) for r in self.results)
+        highest = max((r.score for r in self.results), default=0)
+        average = (sum(r.score for r in flagged) / len(flagged)) if flagged else 0.0
+        if risk_counts["High"]:
+            verdict = (f"⚠  High-risk findings require immediate review — "
+                       f"{risk_counts['High']:,} High, {len(flagged):,} flagged of {total:,} files")
+            style = "color:#ffb3c2; background:#33101c; border:1px solid #8a2440;"
+        elif flagged:
+            verdict = (f"◈  Review recommended — {len(flagged):,} of {total:,} files flagged "
+                       f"({risk_counts['Medium']:,} Medium, {risk_counts['Low']:,} Low)")
+            style = "color:#ffd9a0; background:#2e2110; border:1px solid #8a6424;"
+        else:
+            verdict = f"✓  No indicators found in {total:,} scanned files — review still advised"
+            style = "color:#8ff0cd; background:#07231f; border:1px solid #0d7a5c;"
+        self.report_verdict.setText(verdict)
+        self.report_verdict.setStyleSheet(style)
+        duration = f"{self.scan_duration_s:.1f}s" if self.scan_duration_s is not None else "—"
+        values = {
+            "scanned": format_count(total),
+            "clean": f"{clean:,} ({100 * clean / total:.0f}%)" if total else "0",
+            "flagged": f"{len(flagged):,} ({100 * len(flagged) / total:.0f}%)" if total else "0",
+            "indicators": format_count(indicators),
+            "highest": f"{highest}/100",
+            "average": f"{average:.1f}/100" if flagged else "—",
+            "duration": duration,
+            "rules": self.rules_path.name if self.rules_path else "Default",
+        }
+        for key, text in values.items():
+            self.report_stats[key].setText(text)
+        started = f"{self.scan_started_at:%I:%M:%S %p}" if self.scan_started_at else "—"
+        self.report_meta.setText(
+            f"Folder: {self.scan_root.name if self.scan_root else '—'}   •   Started {started}   •   "
+            f"Finished {self.last_scan_at:%I:%M:%S %p}   •   "
+            f"High {risk_counts['High']:,} / Medium {risk_counts['Medium']:,} / Low {risk_counts['Low']:,}")
+        top = sorted(flagged, key=lambda r: r.score, reverse=True)[:5]
+        self.report_table.setRowCount(len(top))
+        risk_colors = {"High": "#ff5c7a", "Medium": "#ffa51f", "Low": "#08d69b"}
+        for row, result in enumerate(top):
+            categories = []
+            for finding in result.findings:
+                if finding.category not in categories:
+                    categories.append(finding.category)
+            cells = [result.path, result.risk, str(result.score),
+                     ", ".join(categories[:3]) or "—"]
+            for col, text in enumerate(cells):
+                item = QTableWidgetItem(text)
+                item.setToolTip(result.path)
+                if col == 0:
+                    item.setData(Qt.ItemDataRole.UserRole, result.path)
+                if col == 1:
+                    item.setForeground(QColor(risk_colors.get(result.risk, "#e7edf7")))
+                    item.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
+                self.report_table.setItem(row, col, item)
+            self.report_table.setRowHeight(row, 19)
 
     def refresh_summary(self):
         flagged = [r for r in self.results if r.score > 0]
@@ -1060,6 +1330,7 @@ class ShellHuntWindow(QMainWindow):
                 self.system_title.setText("✓  No indicators found")
             self.system_detail.setText(
                 f"Last scan: {stamp}\n{total:,} files • {len(flagged):,} with indicators")
+        self._refresh_scan_report(flagged, risk_counts)
 
     def populate_table(self):
         if not hasattr(self, "findings_table"):

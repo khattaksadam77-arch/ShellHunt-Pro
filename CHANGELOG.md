@@ -14,6 +14,11 @@ source only and has no published installer yet.
   chart with axis and max-score callout, donut percentages, timestamped
   recent activity, Latest Updates panel and Ready-for-Scan status bar.
   All values come from the real scan; empty states show before scanning.
+- Quick Scan panel on Overview (browse/custom rules/start/stop/progress,
+  synced with File Scanner) and a full Scan Report panel: verdict banner,
+  statistics grid (clean/flagged, total indicators, highest/average score,
+  real duration, rules used, folder and times), clickable top-5 findings
+  table, Export Reports and View Findings actions.
 - GUI/installer parity: shared brand-mark drawing for sidebar, window icon,
   EXE icon and Inno Setup wizard artwork (`scripts/make_icon.py`, generated
   in CI); windows-build workflow verifies installer AppVersion matches

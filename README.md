@@ -20,6 +20,12 @@ ShellHunt recursively inspects supported files for suspicious indicators. It is 
   scan-activity chart with max-score callout, risk donut with percentages,
   timestamped recent activity and a Latest Updates panel. Every number is
   from the real scan — no sample data is shown as results.
+- **Quick Scan on Overview:** browse, custom rules, start/stop and progress
+  directly on the Overview page (fully synced with File Scanner), plus a
+  **full Scan Report panel** — verdict banner, complete statistics grid
+  (clean/flagged, total indicators, highest/average score, duration, rules),
+  top-5 findings table (click to inspect) and export — not just
+  High/Medium/Low counts.
 - GUI/installer parity: the Windows EXE is built by PyInstaller from this
   identical `shellhunt_gui.py`, and the EXE/installer icon and wizard
   artwork are generated at build time from the same in-app brand mark
@@ -124,7 +130,7 @@ If venv support is missing, install your distribution's Python venv package firs
 
 ## How to use the desktop GUI
 
-1. **Overview:** review the dashboard and select a scan folder.
+1. **Overview:** use **Quick Scan** to browse and start a scan without leaving the dashboard; the full **Scan Report** result (verdict, statistics, top findings) appears on the same page.
 2. **File Scanner:** choose **Browse folder** and select a web root, project directory or test folder you own or are authorized to assess.
 3. **Custom rules (optional):** select **Load custom rules** and choose a valid JSON rules file. Built-in rules work without custom rules.
 4. **Start scan:** press **Start scan**. Progress is shown while scanning runs in the background. **Stop scan** safely requests cancellation between file operations; completed partial results remain reviewable.
