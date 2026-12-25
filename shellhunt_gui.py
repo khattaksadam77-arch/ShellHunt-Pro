@@ -235,7 +235,9 @@ class ShellHuntWindow(QMainWindow):
         self.dashboard_nav = QPushButton("▦   Overview")
         self.scan_nav = QPushButton("⌕   File Scanner")
         self.results_nav = QPushButton("▤   Findings")
-        self.help_nav = QPushButton("ⓘ   How to use")\n        self.settings_nav = QPushButton("⚙   Settings")\n        self.reports_nav = QPushButton("▥   Reports")
+        self.help_nav = QPushButton("ⓘ   How to use")
+        self.settings_nav = QPushButton("⚙   Settings")
+        self.reports_nav = QPushButton("▥   Reports")
         self.nav_group = QButtonGroup(self)
         self.nav_group.setExclusive(True)
         for button in (self.dashboard_nav, self.scan_nav, self.results_nav, self.reports_nav, self.settings_nav):
@@ -285,7 +287,8 @@ class ShellHuntWindow(QMainWindow):
         self.pages.addWidget(self._build_settings())
         self.page_opacity = QGraphicsOpacityEffect(self.pages)
         self.pages.setGraphicsEffect(self.page_opacity)
-        self.statusBar().showMessage("Ready • Local analysis only • Source files remain untouched.")\n        self.setWindowIcon(self._make_window_icon())
+        self.statusBar().showMessage("Ready • Local analysis only • Source files remain untouched.")
+        self.setWindowIcon(self._make_window_icon())
 
         file_menu = self.menuBar().addMenu("File")
         open_action = QAction("Select scan folder…", self)
@@ -693,7 +696,8 @@ class ShellHuntWindow(QMainWindow):
         self.card_flagged.set_value(len(flagged))
         self.card_high.set_value(sum(r.risk == "High" for r in flagged))
         self.card_medium.set_value(sum(r.risk == "Medium" for r in flagged))
-        self.card_low.set_value(sum(r.risk == "Low" for r in flagged))\n        self.risk_trend.set_values([r.score for r in flagged[:12]])
+        self.card_low.set_value(sum(r.risk == "Low" for r in flagged))
+        self.risk_trend.set_values([r.score for r in flagged[:12]])
         risk_counts = {name: sum(r.risk == name for r in flagged) for name in ("High", "Medium", "Low")}
         risk_max = max(1, len(flagged))
         for name, (bar, count) in self.risk_bars.items():
