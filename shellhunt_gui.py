@@ -23,12 +23,13 @@ except ModuleNotFoundError as exc:
         raise SystemExit(1) from exc
     raise
 
+from shellhunt import __version__
 from shellhunt.scanner import FileResult, load_rules, scan_directory
 from shellhunt.reporting import build_report, write_html_report, write_json_report, write_text_report
 
 
 APP_NAME = "ShellHunt Desktop"
-APP_VERSION = "3.2.0"
+APP_VERSION = __version__
 
 
 DARK_STYLE = """
