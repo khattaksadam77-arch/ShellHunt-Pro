@@ -1,18 +1,45 @@
 # Changelog
 
+All notable changes to ShellHunt-Pro are documented here. The latest
+published release is **3.1.0**; version **3.3.0** below is unreleased
+source only and has no published installer yet.
+
 ## [3.3.0] - Unreleased
 
-- Added a custom ShellHunt shield mark and branded sidebar title.
-- Added a per-file risk score line chart based on the latest scan results.
-- Added workspace settings for motion effects and accent color.
-- Added animated page transitions and feedback for setting changes.
-- Updated the Windows build artifact and installer version to 3.3.0.
+### Added
 
+- Custom ShellHunt shield mark and branded sidebar title.
+- Per-file risk score line chart based on the latest scan results.
+- Workspace settings for motion effects and accent color.
+- Animated page transitions and feedback for setting changes.
+- Reworked desktop workspace with a refined dark visual system, clearer
+  navigation states, a workspace header and consistent controls. The
+  PyInstaller Windows desktop build packages this same GUI source, so a
+  future installed EXE will use the redesigned interface.
+- CLI `--fail-on {none,low,medium,high}` for CI exit codes (default
+  `none` preserves the previous always-exit-0 behavior).
+- CLI `--sarif` export of a SARIF 2.1.0 report (`<out>.sarif`) with rule
+  metadata, locations/line numbers and risk-mapped levels.
+- CLI `--allowlist` suppression by scan-root-relative path or
+  `sha256:<hex>`; allowlisted files keep their evidence in reports but
+  are excluded from indicator counts and `--fail-on`.
+- `pyproject.toml` packaging with a `shellhunt` console script and an
+  optional `gui` extra (`pip install ".[gui]"`).
+- Issue/PR templates, Dependabot configuration and a CodeQL workflow.
 
-## Unreleased — Desktop interface redesign
+### Changed
 
-- Reworked the desktop workspace with a refined dark visual system, clearer navigation states, a workspace header and consistent controls.
-- The PyInstaller Windows desktop build packages this same GUI source, so the installed EXE uses the redesigned interface.
+- Windows build artifact and installer version updated to 3.3.0 in the
+  build configuration (not yet published as a release).
+- HTML reports now include finding line numbers.
+
+### Fixed
+
+- Context signals (hidden filename, watched directory, recent
+  modification) no longer flag an otherwise clean file; they only add
+  weight when a content indicator exists.
+- Removed literal `\n` sequences from the README and clarified that the
+  published installer is v3.1.0 while the source is v3.3.0 unreleased.
 
 
 ## 3.1.0
