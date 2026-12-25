@@ -63,11 +63,11 @@ jobs:
       - name: Generate EXE and installer artwork from the GUI brand mark
         env:
           QT_QPA_PLATFORM: offscreen
-        run: python scripts/make_icon.py
+        run: python scripts/make_icon.py --out-dir assets/generated
 
       - name: Build standalone desktop application
         run: |
-          pyinstaller --noconfirm --clean --windowed --name ShellHunt --icon assets/shellhunt.ico shellhunt_gui.py
+          pyinstaller --noconfirm --clean --windowed --name ShellHunt --icon assets/generated/shellhunt.ico shellhunt_gui.py
 
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
