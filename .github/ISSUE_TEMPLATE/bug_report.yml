@@ -1,0 +1,45 @@
+name: Bug report
+description: Report a ShellHunt bug, crash, false positive, or missed detection
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do **not** attach real malware, live
+        web shells, credentials, or unredacted scan reports from systems
+        you do not own. Use harmless, redacted snippets instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Exact command or GUI steps, with a harmless sample file if relevant.
+      placeholder: "python3 shellhunt.py --root ./lab_webroot --out ./reports/sample"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ShellHunt version
+      description: Output of `shellhunt --version`, or the release/installer version.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS and Python version (for example Windows 11, Python 3.12).
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or report excerpt
+      description: Relevant console output or a redacted report excerpt.

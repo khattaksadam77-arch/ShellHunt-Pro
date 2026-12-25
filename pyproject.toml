@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shellhunt-pro"
+dynamic = ["version"]
+description = "Defensive PHP/web-shell static analysis and suspicious-script triage tool (CLI + optional desktop GUI)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Zohaib Anwar"},
+]
+keywords = [
+    "web-shell",
+    "webshell-detection",
+    "php-security",
+    "static-analysis",
+    "malware-triage",
+    "security-scanner",
+    "sarif",
+    "incident-response",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+]
+dependencies = []
+
+[project.optional-dependencies]
+gui = ["PySide6>=6.7,<7"]
+
+[project.scripts]
+shellhunt = "shellhunt.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/khattaksadam77-arch/ShellHunt-Pro"
+Repository = "https://github.com/khattaksadam77-arch/ShellHunt-Pro"
+Issues = "https://github.com/khattaksadam77-arch/ShellHunt-Pro/issues"
+Changelog = "https://github.com/khattaksadam77-arch/ShellHunt-Pro/blob/main/CHANGELOG.md"
+
+[tool.setuptools.dynamic]
+version = {attr = "shellhunt._version.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["shellhunt*"]

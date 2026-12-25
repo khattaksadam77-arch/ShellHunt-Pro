@@ -1,12 +1,33 @@
-# ShellHunt-Pro v3.1.0
+# ShellHunt-Pro
 
 **Defensive web-shell and suspicious script static analysis for Windows, Linux and macOS.**
 
 ShellHunt recursively inspects supported files for suspicious indicators. It is designed for authorized defensive triage: scanned content is read as data and is never executed, edited, deleted or quarantined.
 
-[![Download](https://img.shields.io/badge/Download-Windows%20Installer-blue?logo=windows)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases)\n[![Tests](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml)
+[![Download](https://img.shields.io/badge/Download-Windows%20Installer-blue?logo=windows)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases)
+[![Tests](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml)
 
-## What is new in v3.1.0
+> **Version note:** the source in this repository is **v3.3.0 (unreleased)**.
+> The latest published GitHub Release and Windows installer is **v3.1.0**;
+> there is no v3.3.0 installer yet. Install from source (below) to use the
+> unreleased changes.
+
+## Unreleased (source v3.3.0)
+
+- Neon dashboard redesign with branded shield mark, per-file risk chart,
+  workspace settings and animated page transitions.
+- Context signals (hidden name, watched directory, recent modification) no
+  longer flag an otherwise clean file; they only add weight when a content
+  indicator exists.
+- HTML reports now show finding line numbers.
+- CI support: `--fail-on {none,low,medium,high}` exit codes and
+  `--sarif` SARIF 2.1.0 export.
+- `--allowlist` suppression by relative path or `sha256:<hex>`, with
+  evidence preserved in reports.
+- `pyproject.toml` packaging: `pip install .` provides the `shellhunt`
+  command; `pip install ".[gui]"` adds the desktop GUI dependency.
+
+## What was new in v3.1.0 (latest published release)
 
 - Desktop dashboard now shows Low, Medium and High risk counts.
 - Keyboard shortcuts: **Ctrl+O** select folder, **Ctrl+E** export reports, **F1** open the in-app user guide.
@@ -16,7 +37,7 @@ ShellHunt recursively inspects supported files for suspicious indicators. It is 
 - Added a subtle startup fade-in animation.
 - Added Windows PyInstaller and Inno Setup build workflow; Windows installer and portable app are published as a permanent GitHub Release asset.
 - Added third-party dependency notices and an installed-package license audit helper.
-- CLI, desktop GUI and generated reports share version **3.1.0**.
+- CLI, desktop GUI and generated reports shared version **3.1.0** in that release.
 
 ## Features
 
@@ -28,11 +49,18 @@ ShellHunt recursively inspects supported files for suspicious indicators. It is 
 - Search and severity filtering in the GUI.
 - Background scanning, per-file progress and cooperative Stop scan.
 - User-editable JSON rules with validation.
-- JSON, TXT and standalone HTML reports.
+- JSON, TXT, standalone HTML (with finding line numbers) and SARIF 2.1.0 reports.
 - Baseline creation and comparison in the CLI.
+- Allowlist suppression by relative path or SHA-256, and CI exit codes with `--fail-on`.
 - Read-only scanning; files are never run or modified.
 
-## Download ShellHunt Desktop\n\n**Windows users:** visit the [professional Download page](DOWNLOAD.md) or [GitHub Releases](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases) for the permanent Windows installer. Download the `.exe` asset from the release Assets section; source-code ZIPs and Actions artifacts are not the installed application. If the Releases page has no published asset yet, a permanent installer release is not available.\n\n[![Get Windows Installer](https://img.shields.io/badge/Get%20Windows%20Installer-GitHub%20Releases-2563eb?style=for-the-badge&logo=windows)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/latest)\n\n## Desktop preview
+## Download ShellHunt Desktop (v3.1.0)
+
+**Windows users:** visit the [professional Download page](DOWNLOAD.md) or [GitHub Releases](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases) for the permanent v3.1.0 Windows installer (the latest published release; the v3.3.0 source has no installer yet). Download the `.exe` asset from the release Assets section; source-code ZIPs and Actions artifacts are not the installed application. If the Releases page has no published asset yet, a permanent installer release is not available.
+
+[![Get Windows Installer](https://img.shields.io/badge/Get%20Windows%20Installer-GitHub%20Releases-2563eb?style=for-the-badge&logo=windows)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/latest)
+
+## Desktop preview
 
 ![ShellHunt Desktop v3.1 dashboard preview](docs/images/shellhunt-dashboard-v3.1.jpg)
 
@@ -98,7 +126,7 @@ Keyboard shortcuts: **Ctrl+O** select a folder, **Ctrl+E** export reports, **F1*
 - **High (60–100):** prioritize manual review.
 - **Medium (30–59):** investigate the file and its application context.
 - **Low (1–29):** lower-priority indicator; review when relevant.
-- **Zero:** no configured indicator was found by this scan.
+- **Zero:** no configured content indicator was found by this scan. Context signals alone (hidden filename, watched directory such as `uploads/`, recent modification) never raise a clean file above zero; they only add weight when a content indicator already exists.
 
 These are heuristic triage priorities, not malware probabilities. A high score is not proof of compromise, and a zero score does not prove a file is safe. Legitimate applications can use APIs that also appear in malicious scripts.
 
@@ -119,6 +147,47 @@ python3 shellhunt.py --root ./lab_webroot --out ./reports/sample
 ```
 
 The output prefix generates JSON, TXT and HTML reports (unless HTML is disabled). Use `--help` for all available options, including custom rules, exclusions, file-size limits and baseline workflows.
+
+### Install from source with pip
+
+```bash
+git clone https://github.com/khattaksadam77-arch/ShellHunt-Pro.git
+cd ShellHunt-Pro
+python3 -m pip install .          # CLI only; provides the `shellhunt` command
+python3 -m pip install ".[gui]"   # CLI + PySide6 desktop GUI dependency
+shellhunt --help
+```
+
+### CI usage: exit codes, SARIF and allowlists
+
+```bash
+# Fail the CI job when a non-allowlisted Medium-or-higher file is found,
+# and also write a SARIF 2.1.0 report (reports/sample.sarif) for
+# GitHub code scanning or other SARIF consumers:
+python3 shellhunt.py --root ./lab_webroot --out ./reports/sample \
+  --sarif --fail-on medium
+echo "exit code: $?"   # 1 when the threshold is met, otherwise 0
+```
+
+`--fail-on` accepts `none` (default; always exit 0 after a completed scan),
+`low` (any content indicator), `medium` (score ≥ 30) and `high`
+(score ≥ 60). Reports are always written before the exit code is decided.
+
+Reviewed false positives can be suppressed with an allowlist file:
+
+```text
+# allowlist.txt — blank lines and # comments are ignored
+uploads/known-fixture.php
+sha256:<64-hex-character SHA-256 of a reviewed file>
+```
+
+```bash
+python3 shellhunt.py --root ./webroot --allowlist allowlist.txt --fail-on high
+```
+
+Allowlisted files stay in the reports with their evidence and an
+"allowlisted" marking (SARIF results are marked as externally suppressed),
+but they are excluded from indicator counts and from `--fail-on`.
 
 ## Detection coverage
 
@@ -155,6 +224,7 @@ The built-in scanner currently inspects: `.php`, `.phtml`, `.php3`, `.php4`, `.p
 - [Security policy and safe-use notes](SECURITY.md)
 - [Contributing guide](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
+- [GitHub discoverability checklist](docs/GITHUB_RANKING.md)
 
 ## Tests
 
