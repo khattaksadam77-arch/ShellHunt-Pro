@@ -719,7 +719,6 @@ class ShellHuntWindow(QMainWindow):
         self.card_medium.set_value(sum(r.risk == "Medium" for r in flagged))
         self.card_low.set_value(sum(r.risk == "Low" for r in flagged))
         self.risk_trend.set_values([r.score for r in flagged[:12]])
-        self.risk_trend.set_values([r.score for r in flagged[:12]])
         risk_counts = {name: sum(r.risk == name for r in flagged) for name in ("High", "Medium", "Low")}
         risk_max = max(1, len(flagged))
         for name, (bar, count) in self.risk_bars.items():
