@@ -245,6 +245,7 @@ The built-in scanner currently inspects: `.php`, `.phtml`, `.php3`, `.php4`, `.p
 - [Contributing guide](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
 - [GitHub discoverability checklist](docs/GITHUB_RANKING.md)
+- [Code signing policy](docs/CODE_SIGNING.md)
 
 ## Tests
 
@@ -257,6 +258,17 @@ GitHub Actions runs the core test suite across Python 3.10–3.13 and performs a
 ## Responsible use
 
 Use ShellHunt only on systems and directories you own or have explicit permission to assess. Scan reports can contain sensitive paths and code snippets; protect them accordingly. ShellHunt is a defensive triage aid and is provided without a guarantee that every malicious file will be detected.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- **What is signed:** the Windows installer (`ShellHunt-Setup-*-Windows-x64.exe`) and the packaged desktop application executable inside it, built by GitHub Actions from tagged releases of this public repository only. Locally built binaries are never signed and never distributed as official releases.
+- **Roles:** Author, Reviewer and Approver — Zohaib Anwar ([@zohaibanwar77](https://github.com/zohaibanwar77)), the project maintainer and repository owner. Multi-factor authentication (MFA) is enabled on the maintainer's GitHub account.
+- **Defensive purpose:** ShellHunt-Pro is a defensive, read-only static-analysis tool. It never executes, edits, deletes or exploits the files it scans, and it contains no offensive or hacking functionality.
+- **Privacy:** ShellHunt-Pro collects no telemetry and sends no data anywhere; scans and reports stay on the user's machine.
+
+Full policy and signing setup: [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md).
 
 ## License
 
