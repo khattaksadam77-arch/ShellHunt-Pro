@@ -50,8 +50,8 @@ QLabel#Metric { color:#f5f8ff; font-size:30px; font-weight:750; }
 QLabel#Eyebrow { color:#8ea2bd; font-size:10px; font-weight:700; }
 QLabel#StatusPill { color:#79e3c1; background:#102d2c; border:1px solid #1d5b51; border-radius:10px; padding:7px 12px; font-size:11px; font-weight:700; }
 QFrame#TopBar { background:#0d1729; border:1px solid #1e2d45; border-radius:13px; }
-QFrame#Panel, QFrame#MetricCard { background:#101d33; border:1px solid #203b62; border-radius:14px; }
-QFrame#Panel:hover, QFrame#MetricCard:hover { border-color:#2866a8; }
+QFrame#Panel, QFrame#MetricCard { background:#09172e; border:1px solid #17427a; border-radius:14px; }
+QFrame#Panel:hover, QFrame#MetricCard:hover { border-color:#27aaff; }
 QFrame#MetricCard { padding:3px; }
 QPushButton { background:#182941; color:#dce7f5; border:1px solid #2a405d; border-radius:9px; padding:10px 15px; font-weight:650; }
 QPushButton:hover { background:#203653; border-color:#3b587b; }
@@ -61,7 +61,7 @@ QPushButton#Primary:hover { background:#218fe2; }
 QPushButton#Primary:pressed { background:#1068b0; }
 QPushButton#NavButton { background:transparent; color:#9aabc2; border:1px solid transparent; border-radius:9px; text-align:left; padding:12px 14px; font-weight:600; }
 QPushButton#NavButton:hover { background:#14243a; color:#eaf2ff; }
-QPushButton#NavButton:checked { color:#fff; background:#172d50; border:1px solid #287bd0; }
+QPushButton#NavButton:checked { color:#fff; background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #087fca,stop:1 #5228b8); border:1px solid #28baff; }
 QPushButton:disabled { color:#64748b; background:#131f31; border-color:#202e43; }
 QLineEdit, QComboBox { background:#0d192b; color:#e7edf7; border:1px solid #2a3d58; border-radius:9px; padding:9px 11px; selection-background-color:#176eb4; }
 QLineEdit:focus, QComboBox:focus { border:1px solid #278bd0; }
@@ -292,7 +292,7 @@ class ShellHuntWindow(QMainWindow):
 
         sidebar = QFrame()
         sidebar.setObjectName("Sidebar")
-        sidebar.setFixedWidth(238)
+        sidebar.setFixedWidth(250)
         side = QVBoxLayout(sidebar)
         side.setContentsMargins(18, 22, 18, 18)
         side.setSpacing(12)
@@ -318,12 +318,13 @@ class ShellHuntWindow(QMainWindow):
         self.dashboard_nav = QPushButton("▦   Overview")
         self.scan_nav = QPushButton("⌕   File Scanner")
         self.results_nav = QPushButton("▤   Findings")
+        self.custom_rules_nav = QPushButton("⬡   Custom Rules")
         self.help_nav = QPushButton("ⓘ   How to use")
         self.settings_nav = QPushButton("⚙   Settings")
         self.reports_nav = QPushButton("▥   Reports")
         self.nav_group = QButtonGroup(self)
         self.nav_group.setExclusive(True)
-        for button in (self.dashboard_nav, self.scan_nav, self.results_nav, self.reports_nav, self.settings_nav):
+        for button in (self.dashboard_nav, self.scan_nav, self.results_nav, self.reports_nav, self.custom_rules_nav, self.settings_nav):
             button.setObjectName("NavButton")
             button.setCheckable(True)
             button.setMinimumHeight(46)
@@ -333,6 +334,7 @@ class ShellHuntWindow(QMainWindow):
         self.dashboard_nav.clicked.connect(lambda: self._navigate(0))
         self.scan_nav.clicked.connect(lambda: self._navigate(1))
         self.results_nav.clicked.connect(lambda: self._navigate(2))
+        self.custom_rules_nav.clicked.connect(self._open_custom_rules)
         self.settings_nav.clicked.connect(lambda: self._navigate(3))
         self.reports_nav.clicked.connect(self.export_reports)
         self.help_nav.setMinimumHeight(46)
@@ -347,22 +349,9 @@ class ShellHuntWindow(QMainWindow):
 
         content = QWidget()
         self.content_layout = QVBoxLayout(content)
-        self.content_layout.setContentsMargins(30, 22, 30, 20)
+        self.content_layout.setContentsMargins(24, 20, 24, 14)
         self.content_layout.setSpacing(18)
         outer.addWidget(content, 1)
-
-        topbar = QFrame()
-        topbar.setObjectName("TopBar")
-        topbar_layout = QHBoxLayout(topbar)
-        topbar_layout.setContentsMargins(18, 12, 18, 12)
-        eyebrow = QLabel("SHELLHUNT  /  SECURITY WORKSPACE")
-        eyebrow.setObjectName("Eyebrow")
-        topbar_layout.addWidget(eyebrow)
-        topbar_layout.addStretch()
-        read_only = QLabel("●  LOCAL  •  READ-ONLY")
-        read_only.setObjectName("StatusPill")
-        topbar_layout.addWidget(read_only)
-        self.content_layout.addWidget(topbar)
 
         self.pages = QStackedWidget()
         self.content_layout.addWidget(self.pages)
@@ -408,6 +397,10 @@ class ShellHuntWindow(QMainWindow):
         painter.drawLine(28, 41, 46, 21)
         painter.end()
         return QIcon(pixmap)
+
+    def _open_custom_rules(self):
+        self._navigate(1)
+        self.choose_rules()
 
     def _navigate(self, index: int):
         self.pages.setCurrentIndex(index)
