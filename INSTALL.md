@@ -16,6 +16,8 @@
 
 Windows may show a SmartScreen warning because this installer is not code-signed. Only run the installer downloaded from this official repository.
 
+> **Interface parity:** the Windows installer bundles the exact same `shellhunt_gui.py` desktop GUI as the source distribution, built into the EXE with PyInstaller. Every GUI update therefore appears in the installer automatically; the EXE/installer icon and setup-wizard artwork are generated from the same in-app brand mark.
+
 ## Windows — run from source
 1. Install Python 3.10+ from https://www.python.org/downloads/ and enable **Add Python to PATH**.
 2. Download the project ZIP from GitHub and extract it.

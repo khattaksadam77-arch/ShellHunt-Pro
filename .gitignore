@@ -11,3 +11,5 @@ reports/*.html
 reports/*.sarif
 reports/*-scan.json
 reports/*-scan.txt
+assets/generated/
+*.ico

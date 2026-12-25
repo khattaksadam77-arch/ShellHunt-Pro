@@ -8,6 +8,23 @@ source only and has no published installer yet.
 
 ### Added
 
+- Reference-matched neon dashboard: gradient title/brand, icon metric cards
+  with real shares and per-file sparklines, Findings count badge, honest
+  last-scan status card (no absolute "secure" claim), smooth scan-activity
+  chart with axis and max-score callout, donut percentages, timestamped
+  recent activity, Latest Updates panel and Ready-for-Scan status bar.
+  All values come from the real scan; empty states show before scanning.
+- Quick Scan panel on Overview (browse/custom rules/start/stop/progress,
+  synced with File Scanner) and a full Scan Report panel: verdict banner,
+  statistics grid (clean/flagged, total indicators, highest/average score,
+  real duration, rules used, folder and times), clickable top-5 findings
+  table, Export Reports and View Findings actions.
+- GUI/installer parity: shared brand-mark drawing for sidebar, window icon,
+  EXE icon and Inno Setup wizard artwork (`scripts/make_icon.py`, generated
+  in CI); windows-build workflow verifies installer AppVersion matches
+  `shellhunt/_version.py` and builds the EXE with the generated icon.
+- Fixed GUI crashes from stale references (`dashboard_path`, `risk_bars`)
+  left over from the previous dashboard layout.
 - Custom ShellHunt shield mark and branded sidebar title.
 - Per-file risk score line chart based on the latest scan results.
 - Workspace settings for motion effects and accent color.

@@ -7,6 +7,7 @@ on:
       - main
       - feature/professional-desktop-ui
       - feature/neon-dashboard-v3.3.0
+      - feature/gui-reference-match
     tags:
       - "v*"
 
@@ -46,14 +47,27 @@ jobs:
       - name: Run core tests
         run: python -m unittest discover -s tests -v
 
+      - name: Verify installer version matches package version
+        shell: pwsh
+        run: |
+          $pkg = python -c "from shellhunt import __version__; print(__version__)"
+          $iss = (Select-String -Path installer/ShellHunt.iss -Pattern '#define AppVersion "(.+)"').Matches[0].Groups[1].Value
+          if ($pkg -ne $iss) { throw "Version mismatch: package $pkg vs installer $iss" }
+          Write-Host "Version parity OK: $pkg"
+
       - name: Audit installed Python dependency licenses
         run: |
           python scripts/audit_licenses.py | Tee-Object -FilePath dependency-license-audit.txt
         shell: pwsh
 
+      - name: Generate EXE and installer artwork from the GUI brand mark
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python scripts/make_icon.py --out-dir assets/generated
+
       - name: Build standalone desktop application
         run: |
-          pyinstaller --noconfirm --clean --windowed --name ShellHunt  shellhunt_gui.py
+          pyinstaller --noconfirm --clean --windowed --name ShellHunt --icon assets/generated/shellhunt.ico shellhunt_gui.py
 
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress

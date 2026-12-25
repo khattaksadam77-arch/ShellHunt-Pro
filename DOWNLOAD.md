@@ -28,6 +28,8 @@ The installer is published as a permanent asset on the [v3.1.0 GitHub Release](h
 
 The installer bundles the Python and GUI runtime; a separate Python installation is not required for end users. Windows SmartScreen may show an unrecognized-publisher warning because the installer is not code-signed. Only run installers downloaded from this official repository.
 
+> **Interface parity:** the Windows installer bundles the exact same `shellhunt_gui.py` desktop GUI as the source distribution, built into the EXE with PyInstaller. Every GUI update therefore appears in the installer automatically; the EXE/installer icon and setup-wizard artwork are generated from the same in-app brand mark.
+
 ## Source code
 
 - [GitHub repository](https://github.com/khattaksadam77-arch/ShellHunt-Pro)
