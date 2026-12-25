@@ -42,14 +42,16 @@ QMenu { background:#111d31; color:#e7edf7; border:1px solid #2a3b56; padding:6px
 QMenu::item { padding:8px 24px; border-radius:5px; }
 QMenu::item:selected { background:#1c3555; }
 QFrame#Sidebar { background:#080f20; border-right:1px solid #182c4b; }
-QLabel#Brand { color:#f7faff; font-size:22px; font-weight:800; padding:2px 3px; }\nQLabel#BrandAccent { color:#25c7ff; font-size:11px; font-weight:700; }
+QLabel#Brand { color:#f7faff; font-size:22px; font-weight:800; padding:2px 3px; }
+QLabel#BrandAccent { color:#25c7ff; font-size:11px; font-weight:700; }
 QLabel#Muted { color:#8294ad; }
 QLabel#PageTitle { color:#f4f7fc; font-size:27px; font-weight:700; }
 QLabel#Metric { color:#f5f8ff; font-size:30px; font-weight:750; }
 QLabel#Eyebrow { color:#8ea2bd; font-size:10px; font-weight:700; }
 QLabel#StatusPill { color:#79e3c1; background:#102d2c; border:1px solid #1d5b51; border-radius:10px; padding:7px 12px; font-size:11px; font-weight:700; }
 QFrame#TopBar { background:#0d1729; border:1px solid #1e2d45; border-radius:13px; }
-QFrame#Panel, QFrame#MetricCard { background:#101d33; border:1px solid #203b62; border-radius:14px; }\nQFrame#Panel:hover, QFrame#MetricCard:hover { border-color:#2866a8; }
+QFrame#Panel, QFrame#MetricCard { background:#101d33; border:1px solid #203b62; border-radius:14px; }
+QFrame#Panel:hover, QFrame#MetricCard:hover { border-color:#2866a8; }
 QFrame#MetricCard { padding:3px; }
 QPushButton { background:#182941; color:#dce7f5; border:1px solid #2a405d; border-radius:9px; padding:10px 15px; font-weight:650; }
 QPushButton:hover { background:#203653; border-color:#3b587b; }
@@ -277,7 +279,10 @@ class ShellHuntWindow(QMainWindow):
         self.content_layout.addWidget(self.pages)
         self.pages.addWidget(self._build_dashboard())
         self.pages.addWidget(self._build_scanner())
-        self.pages.addWidget(self._build_findings())\n        self.pages.addWidget(self._build_settings())\n        self.page_opacity = QGraphicsOpacityEffect(self.pages)\n        self.pages.setGraphicsEffect(self.page_opacity)
+        self.pages.addWidget(self._build_findings())
+        self.pages.addWidget(self._build_settings())
+        self.page_opacity = QGraphicsOpacityEffect(self.pages)
+        self.pages.setGraphicsEffect(self.page_opacity)
         self.statusBar().showMessage("Ready • Local analysis only • Source files remain untouched.")\n        self.setWindowIcon(self._make_window_icon())
 
         file_menu = self.menuBar().addMenu("File")
