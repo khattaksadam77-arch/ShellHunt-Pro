@@ -89,3 +89,34 @@ jobs:
             source/dependency-license-audit.txt
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release (tag builds only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        working-directory: .
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = $tag.TrimStart('v')
+          $installer = "source/dist/installer/ShellHunt-Setup-$version-Windows-x64.exe"
+          $notes = @"
+          ## ShellHunt-Pro $tag — Windows Desktop
+
+          Defensive PHP web-shell detection and static security analysis.
+
+          ### Highlights
+          - Reference-matched neon dashboard with Quick Scan and a full Scan Report panel on Overview (real scan data only)
+          - GUI/installer parity: the Windows EXE bundles the identical desktop GUI source, with EXE/installer icon and wizard artwork generated from the same in-app brand mark
+          - CI exit codes (--fail-on), SARIF 2.1.0 export and allowlist suppression
+          - Context signals no longer flag otherwise clean files; HTML reports include finding line numbers
+          - pyproject packaging with a shellhunt console script
+
+          ### Download
+          Run ShellHunt-Setup-$version-Windows-x64.exe (Windows 10/11 x64, per-user install, no separate Python required). The installer is not code-signed, so Windows SmartScreen may show an unrecognized-publisher warning; only download from this official repository.
+          "@
+          $notes | Out-File -FilePath release-notes.md -Encoding utf8
+          gh release create $tag --repo "${{ github.repository }}" --title "ShellHunt-Pro $tag — Windows Desktop" --notes-file release-notes.md $installer source/dependency-license-audit.txt
+          if ($LASTEXITCODE -ne 0) {
+            gh release upload $tag --repo "${{ github.repository }}" --clobber $installer source/dependency-license-audit.txt
+          }
