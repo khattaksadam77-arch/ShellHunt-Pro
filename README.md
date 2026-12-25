@@ -14,8 +14,23 @@ ShellHunt recursively inspects supported files for suspicious indicators. It is 
 
 ## Unreleased (source v3.3.0)
 
-- Neon dashboard redesign with branded shield mark, per-file risk chart,
-  workspace settings and animated page transitions.
+- Neon dashboard redesign matched to the ShellHunt reference design:
+  gradient Security Overview, icon metric cards with real shares and
+  sparklines, Findings badge, honest last-scan status card, smooth
+  scan-activity chart with max-score callout, risk donut with percentages,
+  timestamped recent activity and a Latest Updates panel. Every number is
+  from the real scan — no sample data is shown as results.
+- **Quick Scan on Overview:** browse, custom rules, start/stop and progress
+  directly on the Overview page (fully synced with File Scanner), plus a
+  **full Scan Report panel** — verdict banner, complete statistics grid
+  (clean/flagged, total indicators, highest/average score, duration, rules),
+  top-5 findings table (click to inspect) and export — not just
+  High/Medium/Low counts.
+- GUI/installer parity: the Windows EXE is built by PyInstaller from this
+  identical `shellhunt_gui.py`, and the EXE/installer icon and wizard
+  artwork are generated at build time from the same in-app brand mark
+  (`scripts/make_icon.py`). CI fails if the installer version differs from
+  the package version.
 - Context signals (hidden name, watched directory, recent modification) no
   longer flag an otherwise clean file; they only add weight when a content
   indicator exists.
@@ -62,9 +77,12 @@ ShellHunt recursively inspects supported files for suspicious indicators. It is 
 
 ## Desktop preview
 
-![ShellHunt Desktop v3.1 dashboard preview](docs/images/shellhunt-dashboard-v3.1.jpg)
+![ShellHunt Desktop v3.3 dashboard — real screenshot, lab scan](docs/images/shellhunt-dashboard-v3.3.png)
 
-*Promotional UI concept preview. The actual interface and displayed scan data may differ; dashboard counts in this illustration are sample values.*
+*Real screenshot of the v3.3.0 (unreleased) desktop GUI after scanning the
+included `lab_webroot` fixtures. Counts, percentages and times are the actual
+scan results. The Windows installer EXE bundles this identical GUI source, so
+the installed interface matches the source GUI exactly.*
 
 ## Requirements
 
@@ -112,7 +130,7 @@ If venv support is missing, install your distribution's Python venv package firs
 
 ## How to use the desktop GUI
 
-1. **Overview:** review the dashboard and select a scan folder.
+1. **Overview:** use **Quick Scan** to browse and start a scan without leaving the dashboard; the full **Scan Report** result (verdict, statistics, top findings) appears on the same page.
 2. **File Scanner:** choose **Browse folder** and select a web root, project directory or test folder you own or are authorized to assess.
 3. **Custom rules (optional):** select **Load custom rules** and choose a valid JSON rules file. Built-in rules work without custom rules.
 4. **Start scan:** press **Start scan**. Progress is shown while scanning runs in the background. **Stop scan** safely requests cancellation between file operations; completed partial results remain reviewable.

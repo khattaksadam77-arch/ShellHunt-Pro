@@ -1,4 +1,9 @@
 ; ShellHunt-Pro Windows installer definition for Inno Setup.
+; PARITY: the installer packages the PyInstaller EXE built from the same
+; shellhunt_gui.py source as the desktop GUI, so both interfaces are
+; identical. AppVersion MUST match shellhunt/_version.py (CI enforces it).
+; Artwork in assets/generated is produced by scripts/make_icon.py from the
+; GUI brand mark before this script runs (see windows-build.yml).
 #define AppName "ShellHunt Desktop"
 #define AppVersion "3.3.0"
 #define AppPublisher "Zohaib Anwar"
@@ -17,6 +22,9 @@ OutputBaseFilename=ShellHunt-Setup-{#AppVersion}-Windows-x64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\assets\generated\shellhunt.ico
+WizardImageFile=..\assets\generated\wizard.bmp
+WizardSmallImageFile=..\assets\generated\wizard-small.bmp
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=lowest
 LicenseFile=..\LICENSE
