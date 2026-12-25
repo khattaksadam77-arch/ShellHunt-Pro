@@ -1,0 +1,5 @@
+title: "ShellHunt-Pro — PHP Web Shell Detection & Web Shell Scanner"
+description: "Free open-source defensive security tool for PHP web shell detection and static security analysis. Windows desktop GUI, CLI, SARIF export, allowlist and CI exit codes."
+theme: jekyll-theme-cayman
+lang: en
+author: Zohaib Anwar
