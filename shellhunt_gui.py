@@ -6,7 +6,7 @@ from pathlib import Path
 from threading import Event
 
 try:
-    from PySide6.QtCore import QObject, QThread, Signal, Qt, QPropertyAnimation, QEasingCurve, QPointF
+    from PySide6.QtCore import QObject, QThread, Signal, Qt, QPropertyAnimation, QEasingCurve, QPointF, QRectF
     from PySide6.QtGui import QAction, QFont, QPainter, QPen, QBrush, QColor, QPolygonF, QLinearGradient, QIcon, QPixmap
     from PySide6.QtWidgets import (
         QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
@@ -126,53 +126,73 @@ class MetricCard(QFrame):
 
 
 class BrandMark(QWidget):
-    """Vector-drawn shield logo that works without external runtime assets."""
+    """Neon shield logo with a hooded analyst and magnifier, drawn in vector."""
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setFixedSize(78, 78)
+        self.setFixedSize(150, 150)
 
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        outer = QPolygonF([QPointF(39, 4), QPointF(72, 25), QPointF(66, 58), QPointF(39, 74), QPointF(12, 58), QPointF(6, 25)])
-        painter.setPen(QPen(QColor("#20c8ff"), 3))
-        painter.setBrush(QColor("#0b2340"))
-        painter.drawPolygon(outer)
-        inner = QPolygonF([QPointF(39, 14), QPointF(62, 29), QPointF(57, 53), QPointF(39, 65), QPointF(21, 53), QPointF(16, 29)])
-        painter.setPen(QPen(QColor("#765cff"), 2))
-        painter.setBrush(QColor("#102d50"))
+        painter.setPen(Qt.PenStyle.NoPen)
+        # soft neon halo
+        painter.setBrush(QColor(20, 150, 255, 28))
+        painter.drawEllipse(13, 8, 124, 124)
+        shield = QPolygonF([QPointF(75, 5), QPointF(132, 34), QPointF(124, 96), QPointF(75, 139), QPointF(26, 96), QPointF(18, 34)])
+        painter.setPen(QPen(QColor("#18bfff"), 4))
+        painter.setBrush(QColor("#071a38"))
+        painter.drawPolygon(shield)
+        inner = QPolygonF([QPointF(75, 17), QPointF(119, 40), QPointF(112, 91), QPointF(75, 126), QPointF(38, 91), QPointF(31, 40)])
+        painter.setPen(QPen(QColor("#5c9dff"), 2))
+        painter.setBrush(QColor("#09244c"))
         painter.drawPolygon(inner)
-        painter.setPen(QPen(QColor("#a8f1ff"), 4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
-        painter.drawLine(25, 39, 35, 49)
-        painter.drawLine(35, 49, 54, 28)
+        # hood silhouette
+        hood = QPolygonF([QPointF(47, 91), QPointF(48, 57), QPointF(57, 36), QPointF(75, 27), QPointF(93, 36), QPointF(102, 57), QPointF(103, 91), QPointF(91, 107), QPointF(59, 107)])
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor("#020817"))
+        painter.drawPolygon(hood)
+        face = QPolygonF([QPointF(59, 58), QPointF(75, 48), QPointF(91, 58), QPointF(87, 79), QPointF(75, 88), QPointF(63, 79)])
+        painter.setBrush(QColor("#071329"))
+        painter.drawPolygon(face)
+        painter.setPen(QPen(QColor("#42d7ff"), 2))
+        painter.drawLine(61, 72, 69, 69)
+        painter.drawLine(81, 69, 89, 72)
+        # magnifying glass at lower-right, matching reference mark
+        painter.setPen(QPen(QColor("#d8f4ff"), 6))
+        painter.setBrush(QColor(15, 49, 88, 245))
+        painter.drawEllipse(94, 88, 31, 31)
+        painter.setPen(QPen(QColor("#32caff"), 3))
+        painter.drawEllipse(99, 93, 21, 21)
+        painter.setPen(QPen(QColor("#e8f8ff"), 7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.drawLine(119, 116, 136, 134)
         painter.end()
 
 
 class RiskTrendChart(QWidget):
-    """Plots risk scores from the current scan; never fabricates historical telemetry."""
+    """Plots actual per-file scores from the most recent scan."""
     def __init__(self, parent=None):
         super().__init__(parent)
         self.values = []
-        self.setMinimumHeight(155)
+        self.setMinimumHeight(205)
 
     def set_values(self, values):
-        self.values = [max(0, min(100, int(v))) for v in values[:12]]
+        self.values = [max(0, min(100, int(v))) for v in values[:20]]
         self.update()
 
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        rect = self.rect().adjusted(34, 10, -14, -25)
-        painter.setPen(QPen(QColor("#203552"), 1, Qt.PenStyle.DashLine))
+        rect = self.rect().adjusted(42, 12, -18, -30)
+        painter.setPen(QPen(QColor("#1a3559"), 1, Qt.PenStyle.DashLine))
         for i in range(5):
             y = rect.top() + rect.height() * i / 4
             painter.drawLine(int(rect.left()), int(y), int(rect.right()), int(y))
-            painter.setPen(QColor("#8298b8"))
+            painter.setPen(QColor("#7e9cbd"))
             painter.drawText(3, int(y + 4), str(100 - i * 25))
-            painter.setPen(QPen(QColor("#203552"), 1, Qt.PenStyle.DashLine))
+            painter.setPen(QPen(QColor("#1a3559"), 1, Qt.PenStyle.DashLine))
         if len(self.values) < 2:
             painter.setPen(QColor("#91a5c2"))
-            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, "Run a scan to view per-file risk trend")
+            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, "Run a scan to view file risk scores")
             painter.end()
             return
         points = []
@@ -180,17 +200,69 @@ class RiskTrendChart(QWidget):
             x = rect.left() + rect.width() * i / (len(self.values) - 1)
             y = rect.bottom() - rect.height() * value / 100
             points.append(QPointF(x, y))
+        path = QPolygonF(points)
         gradient = QLinearGradient(rect.topLeft(), rect.bottomLeft())
-        gradient.setColorAt(0, QColor("#20c8ff"))
-        gradient.setColorAt(1, QColor("#765cff"))
-        painter.setPen(QPen(QBrush(gradient), 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
-        painter.drawPolyline(QPolygonF(points))
-        painter.setBrush(QColor("#0b1020"))
-        painter.setPen(QPen(QColor("#a8f1ff"), 2))
+        gradient.setColorAt(0, QColor(16, 190, 255, 100))
+        gradient.setColorAt(1, QColor(92, 70, 255, 8))
+        from PySide6.QtGui import QPainterPath
+        area = QPainterPath()
+        area.moveTo(points[0])
+        for point in points[1:]:
+            area.lineTo(point)
+        area.lineTo(rect.right(), rect.bottom())
+        area.lineTo(rect.left(), rect.bottom())
+        area.closeSubpath()
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(gradient)
+        painter.drawPath(area)
+        line_gradient = QLinearGradient(rect.topLeft(), rect.topRight())
+        line_gradient.setColorAt(0, QColor("#16caff"))
+        line_gradient.setColorAt(1, QColor("#7864ff"))
+        painter.setPen(QPen(QBrush(line_gradient), 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        painter.drawPolyline(path)
+        painter.setBrush(QColor("#06142a"))
+        painter.setPen(QPen(QColor("#a7f1ff"), 2))
         for point in points:
             painter.drawEllipse(point, 4, 4)
         painter.setPen(QColor("#8298b8"))
-        painter.drawText(int(rect.left()), int(rect.bottom() + 20), "Highest-ranked files →")
+        painter.drawText(int(rect.left()), int(rect.bottom() + 21), "Scanned files  →")
+        painter.end()
+
+
+class RiskDonutChart(QWidget):
+    """Risk distribution ring derived from the current scan result counts."""
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.counts = {"High": 0, "Medium": 0, "Low": 0}
+        self.setMinimumSize(180, 180)
+
+    def set_counts(self, counts):
+        self.counts = dict(counts)
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        size = min(self.width(), self.height()) - 28
+        rect = QRectF((self.width() - size) / 2, (self.height() - size) / 2, size, size)
+        total = sum(self.counts.values())
+        colors = [QColor("#ff365e"), QColor("#ffa51f"), QColor("#08d69b")]
+        values = [self.counts.get(k, 0) for k in ("High", "Medium", "Low")]
+        painter.setPen(QPen(QColor("#182e4b"), 18, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.drawArc(rect, 90 * 16, -360 * 16)
+        if total:
+            start = 90 * 16
+            for value, color in zip(values, colors):
+                span = int(-360 * 16 * value / total)
+                painter.setPen(QPen(color, 18, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+                painter.drawArc(rect, start, span)
+                start += span
+        painter.setPen(QColor("#f5f8ff"))
+        painter.setFont(QFont("Segoe UI", 17, QFont.Weight.Bold))
+        painter.drawText(self.rect().adjusted(0, -3, 0, -3), Qt.AlignmentFlag.AlignCenter, f"{(100 * max(values) / total):.1f}%" if total else "0")
+        painter.setFont(QFont("Segoe UI", 9))
+        painter.setPen(QColor("#9aacc6"))
+        painter.drawText(self.rect().adjusted(0, 25, 0, 25), Qt.AlignmentFlag.AlignCenter, "Highest risk" if total else "No scan yet")
         painter.end()
 
 
