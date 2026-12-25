@@ -172,33 +172,27 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
 .copy{border-top:1px solid rgba(42,140,255,.16);text-align:center;color:#7186a6;padding:19px;font-size:.9rem}
 
 
-/* contact */
-.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
-.contact-card{position:relative;display:block;padding:34px 26px 28px;border-radius:20px;text-align:center;color:var(--text);
-  background:linear-gradient(160deg,rgba(16,34,66,.72),rgba(8,18,38,.78));border:1px solid var(--line);
-  backdrop-filter:blur(12px);overflow:hidden;transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}
-.contact-card::before{content:"";position:absolute;inset:-40% -20% auto;height:70%;opacity:.55;filter:blur(38px);transition:opacity .35s}
-.contact-card:hover{text-decoration:none;transform:translateY(-8px)}
-.contact-card .tile{position:relative;width:78px;height:78px;margin:0 auto 18px;border-radius:22px;display:grid;place-items:center;
-  animation:contactFloat 3.6s ease-in-out infinite}
-.contact-card:nth-child(2) .tile{animation-delay:.7s}
-.contact-card:nth-child(3) .tile{animation-delay:1.4s}
-.contact-card .tile svg{width:42px;height:42px;fill:#fff;position:relative;z-index:1}
-.contact-card .tile::after{content:"";position:absolute;inset:-7px;border-radius:27px;border:2px solid currentColor;opacity:0;animation:contactPulse 2.6s ease-out infinite}
-.contact-card h3{margin:0 0 7px;font-size:1.22rem}
-.contact-card p{margin:0;color:var(--muted);font-weight:650;word-break:break-word}
-.contact-card .go{display:inline-block;margin-top:17px;font-weight:800;font-size:.92rem}
-.c-linkedin{color:#2ea6ff}.c-linkedin::before{background:radial-gradient(circle,#0a66c2,transparent 70%)}
-.c-linkedin .tile{background:linear-gradient(140deg,#0a66c2,#2ea6ff);box-shadow:0 14px 36px rgba(10,102,194,.55)}
-.c-linkedin:hover{border-color:#2ea6ff;box-shadow:0 22px 54px rgba(10,102,194,.38)}
-.c-whatsapp{color:#25d366}.c-whatsapp::before{background:radial-gradient(circle,#128c4a,transparent 70%)}
-.c-whatsapp .tile{background:linear-gradient(140deg,#128c4a,#25d366);box-shadow:0 14px 36px rgba(37,211,102,.48)}
-.c-whatsapp:hover{border-color:#25d366;box-shadow:0 22px 54px rgba(37,211,102,.34)}
-.c-email{color:#a78bff}.c-email::before{background:radial-gradient(circle,#7c5cff,transparent 70%)}
-.c-email .tile{background:linear-gradient(140deg,#7c5cff,#20c8ff);box-shadow:0 14px 36px rgba(124,92,255,.52)}
-.c-email:hover{border-color:#a78bff;box-shadow:0 22px 54px rgba(124,92,255,.36)}
-@keyframes contactFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@keyframes contactPulse{0%{opacity:.65;transform:scale(.92)}70%,100%{opacity:0;transform:scale(1.14)}}
+/* contact — compact logo-only */
+#contact{text-align:center;padding:56px 0 20px}
+#contact h2{font-size:clamp(1.5rem,3vw,2rem)}
+#contact .lead{margin:0 auto;max-width:520px;font-size:.98rem}
+.contact-row{display:flex;justify-content:center;align-items:center;gap:26px;margin-top:30px;flex-wrap:wrap}
+.contact-btn{position:relative;width:68px;height:68px;border-radius:20px;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.14);transition:transform .3s ease,box-shadow .3s ease;
+  animation:contactFloat 3.8s ease-in-out infinite}
+.contact-btn:nth-child(2){animation-delay:.7s}
+.contact-btn:nth-child(3){animation-delay:1.4s}
+.contact-btn svg{width:32px;height:32px;fill:#fff;position:relative;z-index:1}
+.contact-btn::after{content:"";position:absolute;inset:-6px;border-radius:25px;border:2px solid currentColor;opacity:0;animation:contactPulse 2.8s ease-out infinite}
+.contact-btn:hover,.contact-btn:focus-visible{text-decoration:none;transform:translateY(-6px) scale(1.05);outline:none}
+.c-linkedin{color:#2ea6ff;background:linear-gradient(140deg,#0a66c2,#2ea6ff);box-shadow:0 12px 30px rgba(10,102,194,.45)}
+.c-linkedin:hover,.c-linkedin:focus-visible{box-shadow:0 20px 46px rgba(10,102,194,.65)}
+.c-whatsapp{color:#25d366;background:linear-gradient(140deg,#128c4a,#25d366);box-shadow:0 12px 30px rgba(37,211,102,.4)}
+.c-whatsapp:hover,.c-whatsapp:focus-visible{box-shadow:0 20px 46px rgba(37,211,102,.6)}
+.c-email{color:#a78bff;background:linear-gradient(140deg,#7c5cff,#20c8ff);box-shadow:0 12px 30px rgba(124,92,255,.45)}
+.c-email:hover,.c-email:focus-visible{box-shadow:0 20px 46px rgba(124,92,255,.65)}
+@keyframes contactFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes contactPulse{0%{opacity:.55;transform:scale(.94)}70%,100%{opacity:0;transform:scale(1.12)}}
 .foot-contact{display:flex;gap:12px;margin-top:18px}
 .foot-contact a{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;border:1px solid var(--line);transition:.25s}
 .foot-contact a svg{width:22px;height:22px;fill:#fff}
@@ -206,8 +200,7 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
 .foot-contact .f-in{background:linear-gradient(140deg,#0a66c2,#2ea6ff)}
 .foot-contact .f-wa{background:linear-gradient(140deg,#128c4a,#25d366)}
 .foot-contact .f-em{background:linear-gradient(140deg,#7c5cff,#20c8ff)}
-@media(max-width:900px){.contact-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.contact-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.contact-btn{width:60px;height:60px;border-radius:18px}.contact-btn svg{width:28px;height:28px}.contact-row{gap:20px}}
 
 /* reveal */
 .reveal{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s ease}
@@ -405,27 +398,12 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
 
   <section id="contact" class="reveal">
     <p class="eyebrow">Contact</p>
-    <h2>Connect with Zohaib Anwar</h2>
-    <p class="lead">Questions, feedback or detection-rule ideas for ShellHunt-Pro? Reach out on LinkedIn, WhatsApp or email.</p>
-    <div class="contact-grid">
-      <a class="contact-card c-linkedin" href="https://www.linkedin.com/in/zohaib-anwar-953760386" target="_blank" rel="noopener" aria-label="Zohaib Anwar on LinkedIn">
-        <span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></span>
-        <h3>LinkedIn</h3>
-        <p>Zohaib Anwar</p>
-        <span class="go">Connect on LinkedIn →</span>
-      </a>
-      <a class="contact-card c-whatsapp" href="https://wa.me/923365426562?text=Assalam-o-Alaikum%20Zohaib%2C%20I%20found%20ShellHunt-Pro%20and%20wanted%20to%20connect." target="_blank" rel="noopener" aria-label="Chat with Zohaib Anwar on WhatsApp">
-        <span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35zM12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63zm0-21.79C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9C23.94 5.34 18.6 0 12.05 0z"/></svg></span>
-        <h3>WhatsApp</h3>
-        <p>+92 336 5426562</p>
-        <span class="go">Start WhatsApp chat →</span>
-      </a>
-      <a class="contact-card c-email" href="mailto:khattaksadam77@gmail.com" aria-label="Email Zohaib Anwar">
-        <span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 6c0-1.1-.9-2-2-2H4C2.9 4 2 4.9 2 6v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z"/></svg></span>
-        <h3>Email</h3>
-        <p>khattaksadam77@gmail.com</p>
-        <span class="go">Send an email →</span>
-      </a>
+    <h2>Connect with me</h2>
+    <p class="lead">Questions or feedback about ShellHunt-Pro? Tap an icon to reach me.</p>
+    <div class="contact-row">
+      <a class="contact-btn c-linkedin" href="https://www.linkedin.com/in/zohaib-anwar-953760386" target="_blank" rel="noopener" title="LinkedIn" title="LinkedIn" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></a>
+      <a class="contact-btn c-whatsapp" href="https://wa.me/923365426562?text=Assalam-o-Alaikum%20Zohaib%2C%20I%20found%20ShellHunt-Pro%20and%20wanted%20to%20connect." target="_blank" rel="noopener" title="WhatsApp" title="WhatsApp" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35zM12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63zm0-21.79C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9C23.94 5.34 18.6 0 12.05 0z"/></svg></a>
+      <a class="contact-btn c-email" href="mailto:khattaksadam77@gmail.com" title="Email" title="Email" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 6c0-1.1-.9-2-2-2H4C2.9 4 2 4.9 2 6v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z"/></svg></a>
     </div>
   </section>
 </main>
@@ -436,9 +414,9 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
       <a class="brand" href="#top">ShellHunt<span class="pro">-Pro</span></a>
       <p style="margin-top:14px">Built by <b>Zohaib Anwar</b>, a Network Engineer from Pakistan working in Windows &amp; Linux administration and IT support, focused on cybersecurity and defensive security tools.</p>
       <div class="foot-contact">
-        <a class="f-in" href="https://www.linkedin.com/in/zohaib-anwar-953760386" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></a>
-        <a class="f-wa" href="https://wa.me/923365426562?text=Assalam-o-Alaikum%20Zohaib%2C%20I%20found%20ShellHunt-Pro%20and%20wanted%20to%20connect." target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35zM12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63zm0-21.79C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9C23.94 5.34 18.6 0 12.05 0z"/></svg></a>
-        <a class="f-em" href="mailto:khattaksadam77@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 6c0-1.1-.9-2-2-2H4C2.9 4 2 4.9 2 6v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z"/></svg></a>
+        <a class="f-in" href="https://www.linkedin.com/in/zohaib-anwar-953760386" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></a>
+        <a class="f-wa" href="https://wa.me/923365426562?text=Assalam-o-Alaikum%20Zohaib%2C%20I%20found%20ShellHunt-Pro%20and%20wanted%20to%20connect." target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35zM12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63zm0-21.79C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9C23.94 5.34 18.6 0 12.05 0z"/></svg></a>
+        <a class="f-em" href="mailto:khattaksadam77@gmail.com" title="Email" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 6c0-1.1-.9-2-2-2H4C2.9 4 2 4.9 2 6v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z"/></svg></a>
       </div>
     </div>
     <div>
