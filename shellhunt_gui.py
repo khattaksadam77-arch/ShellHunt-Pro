@@ -6,12 +6,12 @@ from pathlib import Path
 from threading import Event
 
 try:
-    from PySide6.QtCore import QObject, QThread, Signal, Qt, QPropertyAnimation, QEasingCurve
-    from PySide6.QtGui import QAction, QFont
+    from PySide6.QtCore import QObject, QThread, Signal, Qt, QPropertyAnimation, QEasingCurve, QPointF, QRectF
+    from PySide6.QtGui import QAction, QFont, QPainter, QPen, QBrush, QColor, QPolygonF, QLinearGradient, QIcon, QPixmap
     from PySide6.QtWidgets import (
         QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
         QMainWindow, QMessageBox, QPushButton, QProgressBar, QStackedWidget, QButtonGroup,
-        QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox, QLineEdit
+        QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox, QLineEdit, QGraphicsOpacityEffect
     )
 except ModuleNotFoundError as exc:
     if exc.name and exc.name.startswith("PySide6"):
@@ -41,15 +41,17 @@ QMenuBar::item:selected { background:#1b2b45; color:#fff; }
 QMenu { background:#111d31; color:#e7edf7; border:1px solid #2a3b56; padding:6px; }
 QMenu::item { padding:8px 24px; border-radius:5px; }
 QMenu::item:selected { background:#1c3555; }
-QFrame#Sidebar { background:#0d1729; border-right:1px solid #1d2c44; }
-QLabel#Brand { color:#f7faff; font-size:23px; font-weight:750; padding:8px 3px 2px 3px; }
+QFrame#Sidebar { background:#080f20; border-right:1px solid #182c4b; }
+QLabel#Brand { color:#f7faff; font-size:22px; font-weight:800; padding:2px 3px; }
+QLabel#BrandAccent { color:#25c7ff; font-size:11px; font-weight:700; }
 QLabel#Muted { color:#8294ad; }
 QLabel#PageTitle { color:#f4f7fc; font-size:27px; font-weight:700; }
 QLabel#Metric { color:#f5f8ff; font-size:30px; font-weight:750; }
 QLabel#Eyebrow { color:#8ea2bd; font-size:10px; font-weight:700; }
 QLabel#StatusPill { color:#79e3c1; background:#102d2c; border:1px solid #1d5b51; border-radius:10px; padding:7px 12px; font-size:11px; font-weight:700; }
 QFrame#TopBar { background:#0d1729; border:1px solid #1e2d45; border-radius:13px; }
-QFrame#Panel, QFrame#MetricCard { background:#111d31; border:1px solid #243650; border-radius:14px; }
+QFrame#Panel, QFrame#MetricCard { background:#09172e; border:1px solid #17427a; border-radius:14px; }
+QFrame#Panel:hover, QFrame#MetricCard:hover { border-color:#27aaff; }
 QFrame#MetricCard { padding:3px; }
 QPushButton { background:#182941; color:#dce7f5; border:1px solid #2a405d; border-radius:9px; padding:10px 15px; font-weight:650; }
 QPushButton:hover { background:#203653; border-color:#3b587b; }
@@ -59,7 +61,7 @@ QPushButton#Primary:hover { background:#218fe2; }
 QPushButton#Primary:pressed { background:#1068b0; }
 QPushButton#NavButton { background:transparent; color:#9aabc2; border:1px solid transparent; border-radius:9px; text-align:left; padding:12px 14px; font-weight:600; }
 QPushButton#NavButton:hover { background:#14243a; color:#eaf2ff; }
-QPushButton#NavButton:checked { color:#fff; background:#173454; border:1px solid #24527b; }
+QPushButton#NavButton:checked { color:#fff; background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #087fca,stop:1 #5228b8); border:1px solid #28baff; }
 QPushButton:disabled { color:#64748b; background:#131f31; border-color:#202e43; }
 QLineEdit, QComboBox { background:#0d192b; color:#e7edf7; border:1px solid #2a3d58; border-radius:9px; padding:9px 11px; selection-background-color:#176eb4; }
 QLineEdit:focus, QComboBox:focus { border:1px solid #278bd0; }
@@ -122,6 +124,148 @@ class MetricCard(QFrame):
         self.value.setText(str(value))
 
 
+
+class BrandMark(QWidget):
+    """Neon shield logo with a hooded analyst and magnifier, drawn in vector."""
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedSize(150, 150)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        # soft neon halo
+        painter.setBrush(QColor(20, 150, 255, 28))
+        painter.drawEllipse(13, 8, 124, 124)
+        shield = QPolygonF([QPointF(75, 5), QPointF(132, 34), QPointF(124, 96), QPointF(75, 139), QPointF(26, 96), QPointF(18, 34)])
+        painter.setPen(QPen(QColor("#18bfff"), 4))
+        painter.setBrush(QColor("#071a38"))
+        painter.drawPolygon(shield)
+        inner = QPolygonF([QPointF(75, 17), QPointF(119, 40), QPointF(112, 91), QPointF(75, 126), QPointF(38, 91), QPointF(31, 40)])
+        painter.setPen(QPen(QColor("#5c9dff"), 2))
+        painter.setBrush(QColor("#09244c"))
+        painter.drawPolygon(inner)
+        # hood silhouette
+        hood = QPolygonF([QPointF(47, 91), QPointF(48, 57), QPointF(57, 36), QPointF(75, 27), QPointF(93, 36), QPointF(102, 57), QPointF(103, 91), QPointF(91, 107), QPointF(59, 107)])
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor("#020817"))
+        painter.drawPolygon(hood)
+        face = QPolygonF([QPointF(59, 58), QPointF(75, 48), QPointF(91, 58), QPointF(87, 79), QPointF(75, 88), QPointF(63, 79)])
+        painter.setBrush(QColor("#071329"))
+        painter.drawPolygon(face)
+        painter.setPen(QPen(QColor("#42d7ff"), 2))
+        painter.drawLine(61, 72, 69, 69)
+        painter.drawLine(81, 69, 89, 72)
+        # magnifying glass at lower-right, matching reference mark
+        painter.setPen(QPen(QColor("#d8f4ff"), 6))
+        painter.setBrush(QColor(15, 49, 88, 245))
+        painter.drawEllipse(94, 88, 31, 31)
+        painter.setPen(QPen(QColor("#32caff"), 3))
+        painter.drawEllipse(99, 93, 21, 21)
+        painter.setPen(QPen(QColor("#e8f8ff"), 7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.drawLine(119, 116, 136, 134)
+        painter.end()
+
+
+class RiskTrendChart(QWidget):
+    """Plots actual per-file scores from the most recent scan."""
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.values = []
+        self.setMinimumHeight(205)
+
+    def set_values(self, values):
+        self.values = [max(0, min(100, int(v))) for v in values[:20]]
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = self.rect().adjusted(42, 12, -18, -30)
+        painter.setPen(QPen(QColor("#1a3559"), 1, Qt.PenStyle.DashLine))
+        for i in range(5):
+            y = rect.top() + rect.height() * i / 4
+            painter.drawLine(int(rect.left()), int(y), int(rect.right()), int(y))
+            painter.setPen(QColor("#7e9cbd"))
+            painter.drawText(3, int(y + 4), str(100 - i * 25))
+            painter.setPen(QPen(QColor("#1a3559"), 1, Qt.PenStyle.DashLine))
+        if len(self.values) < 2:
+            painter.setPen(QColor("#91a5c2"))
+            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, "Run a scan to view file risk scores")
+            painter.end()
+            return
+        points = []
+        for i, value in enumerate(self.values):
+            x = rect.left() + rect.width() * i / (len(self.values) - 1)
+            y = rect.bottom() - rect.height() * value / 100
+            points.append(QPointF(x, y))
+        path = QPolygonF(points)
+        gradient = QLinearGradient(rect.topLeft(), rect.bottomLeft())
+        gradient.setColorAt(0, QColor(16, 190, 255, 100))
+        gradient.setColorAt(1, QColor(92, 70, 255, 8))
+        from PySide6.QtGui import QPainterPath
+        area = QPainterPath()
+        area.moveTo(points[0])
+        for point in points[1:]:
+            area.lineTo(point)
+        area.lineTo(rect.right(), rect.bottom())
+        area.lineTo(rect.left(), rect.bottom())
+        area.closeSubpath()
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(gradient)
+        painter.drawPath(area)
+        line_gradient = QLinearGradient(rect.topLeft(), rect.topRight())
+        line_gradient.setColorAt(0, QColor("#16caff"))
+        line_gradient.setColorAt(1, QColor("#7864ff"))
+        painter.setPen(QPen(QBrush(line_gradient), 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        painter.drawPolyline(path)
+        painter.setBrush(QColor("#06142a"))
+        painter.setPen(QPen(QColor("#a7f1ff"), 2))
+        for point in points:
+            painter.drawEllipse(point, 4, 4)
+        painter.setPen(QColor("#8298b8"))
+        painter.drawText(int(rect.left()), int(rect.bottom() + 21), "Scanned files  →")
+        painter.end()
+
+
+class RiskDonutChart(QWidget):
+    """Risk distribution ring derived from the current scan result counts."""
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.counts = {"High": 0, "Medium": 0, "Low": 0}
+        self.setMinimumSize(180, 180)
+
+    def set_counts(self, counts):
+        self.counts = dict(counts)
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        size = min(self.width(), self.height()) - 28
+        rect = QRectF((self.width() - size) / 2, (self.height() - size) / 2, size, size)
+        total = sum(self.counts.values())
+        colors = [QColor("#ff365e"), QColor("#ffa51f"), QColor("#08d69b")]
+        values = [self.counts.get(k, 0) for k in ("High", "Medium", "Low")]
+        painter.setPen(QPen(QColor("#182e4b"), 18, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.drawArc(rect, 90 * 16, -360 * 16)
+        if total:
+            start = 90 * 16
+            for value, color in zip(values, colors):
+                span = int(-360 * 16 * value / total)
+                painter.setPen(QPen(color, 18, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+                painter.drawArc(rect, start, span)
+                start += span
+        painter.setPen(QColor("#f5f8ff"))
+        painter.setFont(QFont("Segoe UI", 17, QFont.Weight.Bold))
+        painter.drawText(self.rect().adjusted(0, -3, 0, -3), Qt.AlignmentFlag.AlignCenter, f"{(100 * max(values) / total):.1f}%" if total else "0")
+        painter.setFont(QFont("Segoe UI", 9))
+        painter.setPen(QColor("#9aacc6"))
+        painter.drawText(self.rect().adjusted(0, 25, 0, 25), Qt.AlignmentFlag.AlignCenter, "Highest risk" if total else "No scan yet")
+        painter.end()
+
+
 class ShellHuntWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -137,6 +281,8 @@ class ShellHuntWindow(QMainWindow):
         self.worker: ScanWorker | None = None
         self.cancel_event: Event | None = None
         self.chart_animations = []
+        self.motion_enabled = True
+        self.accent_color = '#20c8ff'
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -146,13 +292,24 @@ class ShellHuntWindow(QMainWindow):
 
         sidebar = QFrame()
         sidebar.setObjectName("Sidebar")
-        sidebar.setFixedWidth(220)
+        sidebar.setFixedWidth(250)
         side = QVBoxLayout(sidebar)
         side.setContentsMargins(18, 22, 18, 18)
         side.setSpacing(12)
-        brand = QLabel("◈ ShellHunt")
+        logo_row = QHBoxLayout()
+        logo_row.addStretch()
+        self.brand_mark = BrandMark()
+        logo_row.addWidget(self.brand_mark)
+        logo_row.addStretch()
+        side.addLayout(logo_row)
+        brand = QLabel("ShellHunt-Pro")
         brand.setObjectName("Brand")
+        brand.setAlignment(Qt.AlignmentFlag.AlignCenter)
         side.addWidget(brand)
+        sub = QLabel("ADVANCED SECURITY SCANNER")
+        sub.setObjectName("BrandAccent")
+        sub.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        side.addWidget(sub)
         sub = QLabel("DEFENSIVE FILE ANALYSIS")
         sub.setObjectName("Muted")
         side.addWidget(sub)
@@ -161,19 +318,25 @@ class ShellHuntWindow(QMainWindow):
         self.dashboard_nav = QPushButton("▦   Overview")
         self.scan_nav = QPushButton("⌕   File Scanner")
         self.results_nav = QPushButton("▤   Findings")
+        self.custom_rules_nav = QPushButton("⬡   Custom Rules")
         self.help_nav = QPushButton("ⓘ   How to use")
+        self.settings_nav = QPushButton("⚙   Settings")
+        self.reports_nav = QPushButton("▥   Reports")
         self.nav_group = QButtonGroup(self)
         self.nav_group.setExclusive(True)
-        for button in (self.dashboard_nav, self.scan_nav, self.results_nav):
+        for button in (self.dashboard_nav, self.scan_nav, self.results_nav, self.reports_nav, self.custom_rules_nav, self.settings_nav):
             button.setObjectName("NavButton")
             button.setCheckable(True)
             button.setMinimumHeight(46)
             self.nav_group.addButton(button)
             side.addWidget(button)
         self.dashboard_nav.setChecked(True)
-        self.dashboard_nav.clicked.connect(lambda: self.pages.setCurrentIndex(0))
-        self.scan_nav.clicked.connect(lambda: self.pages.setCurrentIndex(1))
-        self.results_nav.clicked.connect(lambda: self.pages.setCurrentIndex(2))
+        self.dashboard_nav.clicked.connect(lambda: self._navigate(0))
+        self.scan_nav.clicked.connect(lambda: self._navigate(1))
+        self.results_nav.clicked.connect(lambda: self._navigate(2))
+        self.custom_rules_nav.clicked.connect(self._open_custom_rules)
+        self.settings_nav.clicked.connect(lambda: self._navigate(3))
+        self.reports_nav.clicked.connect(self.export_reports)
         self.help_nav.setMinimumHeight(46)
         self.help_nav.setObjectName("NavButton")
         self.help_nav.clicked.connect(self.show_help)
@@ -186,29 +349,20 @@ class ShellHuntWindow(QMainWindow):
 
         content = QWidget()
         self.content_layout = QVBoxLayout(content)
-        self.content_layout.setContentsMargins(30, 22, 30, 20)
+        self.content_layout.setContentsMargins(24, 20, 24, 14)
         self.content_layout.setSpacing(18)
         outer.addWidget(content, 1)
-
-        topbar = QFrame()
-        topbar.setObjectName("TopBar")
-        topbar_layout = QHBoxLayout(topbar)
-        topbar_layout.setContentsMargins(18, 12, 18, 12)
-        eyebrow = QLabel("SHELLHUNT  /  SECURITY WORKSPACE")
-        eyebrow.setObjectName("Eyebrow")
-        topbar_layout.addWidget(eyebrow)
-        topbar_layout.addStretch()
-        read_only = QLabel("●  LOCAL  •  READ-ONLY")
-        read_only.setObjectName("StatusPill")
-        topbar_layout.addWidget(read_only)
-        self.content_layout.addWidget(topbar)
 
         self.pages = QStackedWidget()
         self.content_layout.addWidget(self.pages)
         self.pages.addWidget(self._build_dashboard())
         self.pages.addWidget(self._build_scanner())
         self.pages.addWidget(self._build_findings())
-        self.statusBar().showMessage("Ready • Scanning is read-only; files are never executed or modified.")
+        self.pages.addWidget(self._build_settings())
+        self.page_opacity = QGraphicsOpacityEffect(self.pages)
+        self.pages.setGraphicsEffect(self.page_opacity)
+        self.statusBar().showMessage("Ready • Local analysis only • Source files remain untouched.")
+        self.setWindowIcon(self._make_window_icon())
 
         file_menu = self.menuBar().addMenu("File")
         open_action = QAction("Select scan folder…", self)
@@ -228,6 +382,94 @@ class ShellHuntWindow(QMainWindow):
         about_action.triggered.connect(self.show_about)
         help_menu.addAction(about_action)
 
+
+    def _make_window_icon(self):
+        pixmap = QPixmap(64, 64)
+        pixmap.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(pixmap)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        shield = QPolygonF([QPointF(32, 3), QPointF(57, 19), QPointF(51, 49), QPointF(32, 61), QPointF(13, 49), QPointF(7, 19)])
+        painter.setPen(QPen(QColor("#20c8ff"), 3))
+        painter.setBrush(QColor("#102d50"))
+        painter.drawPolygon(shield)
+        painter.setPen(QPen(QColor("#a8f1ff"), 4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        painter.drawLine(19, 32, 28, 41)
+        painter.drawLine(28, 41, 46, 21)
+        painter.end()
+        return QIcon(pixmap)
+
+    def _open_custom_rules(self):
+        self._navigate(1)
+        self.choose_rules()
+
+    def _navigate(self, index: int):
+        self.pages.setCurrentIndex(index)
+        if self.motion_enabled:
+            self.page_opacity.setOpacity(0.72)
+            animation = QPropertyAnimation(self.page_opacity, b"opacity", self)
+            animation.setDuration(230)
+            animation.setStartValue(0.72)
+            animation.setEndValue(1.0)
+            animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+            animation.start()
+            self._page_animation = animation
+
+    def _build_settings(self):
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setSpacing(16)
+        layout.addLayout(self._heading("Workspace Settings", "Personalize the ShellHunt desktop experience."))
+        panel = QFrame()
+        panel.setObjectName("Panel")
+        box = QVBoxLayout(panel)
+        box.addWidget(QLabel("Interface preferences"))
+        self.motion_button = QPushButton("✓   Smooth page animations: ON")
+        self.motion_button.setCheckable(True)
+        self.motion_button.setChecked(True)
+        self.motion_button.clicked.connect(self._toggle_motion)
+        box.addWidget(self.motion_button)
+        box.addWidget(QLabel("Accent color"))
+        self.accent_selector = QComboBox()
+        self.accent_selector.addItem("Electric Cyan", "#20c8ff")
+        self.accent_selector.addItem("Neon Violet", "#8b70ff")
+        self.accent_selector.addItem("Ocean Blue", "#258bff")
+        self.accent_selector.currentIndexChanged.connect(self._change_accent)
+        box.addWidget(self.accent_selector)
+        box.addWidget(QLabel("Privacy & scanning"))
+        privacy = QLabel("● Local processing only\n● Read-only file inspection\n● Scanned content is never executed\n● Scanner does not upload files to a cloud service")
+        privacy.setObjectName("Muted")
+        box.addWidget(privacy)
+        layout.addWidget(panel)
+        layout.addStretch()
+        return page
+
+    def _pulse_control(self, widget):
+        if not self.motion_enabled:
+            return
+        effect = widget.graphicsEffect()
+        if effect is None:
+            effect = QGraphicsOpacityEffect(widget)
+            widget.setGraphicsEffect(effect)
+        animation = QPropertyAnimation(effect, b"opacity", self)
+        animation.setDuration(180)
+        animation.setStartValue(0.62)
+        animation.setEndValue(1.0)
+        animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+        animation.start()
+        self._control_animations = getattr(self, "_control_animations", [])
+        self._control_animations.append(animation)
+
+    def _toggle_motion(self, checked):
+        self.motion_enabled = checked
+        self.motion_button.setText("✓   Smooth page animations: ON" if checked else "○   Smooth page animations: OFF")
+        self._pulse_control(self.motion_button)
+
+    def _change_accent(self, index):
+        self.accent_color = self.accent_selector.itemData(index)
+        self.scan_button.setStyleSheet(f"QPushButton#Primary {{ background:{self.accent_color}; color:#fff; border:1px solid {self.accent_color}; }}")
+        self._pulse_control(self.accent_selector)
+        self.statusBar().showMessage(f"Accent theme changed to {self.accent_selector.currentText()}", 2500)
+
     def _heading(self, title: str, subtitle: str) -> QVBoxLayout:
         layout = QVBoxLayout()
         title_label = QLabel(title)
@@ -241,100 +483,116 @@ class ShellHuntWindow(QMainWindow):
     def _build_dashboard(self) -> QWidget:
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setSpacing(18)
-        layout.addLayout(self._heading("Security Overview", "Static analysis for suspicious web and script files."))
+        layout.setContentsMargins(2, 2, 2, 2)
+        layout.setSpacing(13)
+
+        title_row = QHBoxLayout()
+        title_block = self._heading("Security Overview", "Real-time local protection and threat analysis for your selected files.")
+        title_row.addLayout(title_block)
+        title_row.addStretch()
+        self.dashboard_status = QLabel("●  LOCAL  |  READ-ONLY")
+        self.dashboard_status.setObjectName("StatusPill")
+        title_row.addWidget(self.dashboard_status, 0, Qt.AlignmentFlag.AlignVCenter)
+        layout.addLayout(title_row)
+
         cards = QHBoxLayout()
-        self.card_scanned = MetricCard("Files scanned")
-        self.card_flagged = MetricCard("Files with indicators")
-        self.card_high = MetricCard("High risk")
-        self.card_medium = MetricCard("Medium risk")
-        self.card_low = MetricCard("Low risk")
-        for card, accent in zip(
-            (self.card_scanned, self.card_flagged, self.card_high, self.card_medium, self.card_low),
-            ("#16a5ff", "#ff9f43", "#ff405d", "#ffb020", "#10d89a"),
-        ):
-            card.setStyleSheet("QFrame#MetricCard { border-top: 3px solid " + accent + "; }")
-            cards.addWidget(card)
+        cards.setSpacing(12)
+        self.card_scanned = MetricCard("📁  Files scanned")
+        self.card_flagged = MetricCard("▤  Files with indicators")
+        self.card_high = MetricCard("▲  High risk")
+        self.card_medium = MetricCard("▲  Medium risk")
+        self.card_low = MetricCard("✓  Low risk")
+        accents = ("#12bfff", "#875cff", "#ff365e", "#ffa51f", "#08d69b")
+        for card, accent in zip((self.card_scanned, self.card_flagged, self.card_high, self.card_medium, self.card_low), accents):
+            card.setStyleSheet("QFrame#MetricCard { border:1px solid " + accent + "; border-top:3px solid " + accent + "; background:#091831; }")
+            cards.addWidget(card, 1)
         layout.addLayout(cards)
 
-        panel = QFrame()
-        panel.setObjectName("Panel")
-        panel_layout = QVBoxLayout(panel)
-        panel_layout.setContentsMargins(20, 18, 20, 18)
-        panel_layout.addWidget(QLabel("Start a new analysis"))
-        self.dashboard_path = QLabel("No folder selected")
-        self.dashboard_path.setObjectName("Muted")
-        self.dashboard_path.setWordWrap(True)
-        panel_layout.addWidget(self.dashboard_path)
-        actions = QHBoxLayout()
-        choose = QPushButton("Choose folder")
-        choose.clicked.connect(self.choose_folder)
-        scan = QPushButton("Start scan")
-        scan.setObjectName("Primary")
-        scan.clicked.connect(self.start_scan)
-        actions.addWidget(choose)
-        actions.addWidget(scan)
-        actions.addStretch()
-        panel_layout.addLayout(actions)
-        layout.addWidget(panel)
+        charts = QHBoxLayout()
+        charts.setSpacing(14)
+        activity_panel = QFrame()
+        activity_panel.setObjectName("Panel")
+        activity_layout = QVBoxLayout(activity_panel)
+        activity_header = QHBoxLayout()
+        activity_title = QLabel("ϟ   Scan Activity")
+        activity_title.setStyleSheet("font-size:16px;font-weight:700;color:#eaf5ff;")
+        activity_header.addWidget(activity_title)
+        activity_header.addStretch()
+        self.activity_range = QLabel("CURRENT SCAN  •  FILE RISK SCORES")
+        self.activity_range.setObjectName("Eyebrow")
+        activity_header.addWidget(self.activity_range)
+        activity_layout.addLayout(activity_header)
+        self.risk_trend = RiskTrendChart()
+        activity_layout.addWidget(self.risk_trend)
+        charts.addWidget(activity_panel, 7)
 
-        chart_row = QHBoxLayout()
         risk_panel = QFrame()
         risk_panel.setObjectName("Panel")
         risk_layout = QVBoxLayout(risk_panel)
-        risk_layout.addWidget(QLabel("Risk distribution"))
-        self.risk_bars = {}
-        for label, color in (("High", "#ff405d"), ("Medium", "#ffb020"), ("Low", "#10d89a")):
+        risk_heading = QLabel("◈   Risk Distribution")
+        risk_heading.setStyleSheet("font-size:16px;font-weight:700;color:#eaf5ff;")
+        risk_layout.addWidget(risk_heading)
+        risk_body = QHBoxLayout()
+        self.risk_donut = RiskDonutChart()
+        risk_body.addWidget(self.risk_donut, 3)
+        legend = QVBoxLayout()
+        self.risk_legend = {}
+        for name, color in (("High", "#ff365e"), ("Medium", "#ffa51f"), ("Low", "#08d69b")):
             line = QHBoxLayout()
-            name = QLabel(label)
-            name.setMinimumWidth(70)
-            bar = QProgressBar()
-            bar.setRange(0, 100)
-            bar.setValue(0)
-            bar.setTextVisible(False)
-            bar.setStyleSheet("QProgressBar::chunk { background: " + color + "; border-radius:5px; }")
-            count = QLabel("0")
-            count.setMinimumWidth(28)
-            line.addWidget(name)
-            line.addWidget(bar, 1)
+            dot = QLabel("●")
+            dot.setStyleSheet(f"color:{color};font-size:16px;")
+            text = QLabel(name + " Risk")
+            count = QLabel("0  •  0%")
+            count.setObjectName("Muted")
+            line.addWidget(dot)
+            line.addWidget(text, 1)
             line.addWidget(count)
-            risk_layout.addLayout(line)
-            self.risk_bars[label] = (bar, count)
-        category_panel = QFrame()
-        category_panel.setObjectName("Panel")
-        category_layout = QVBoxLayout(category_panel)
-        category_layout.addWidget(QLabel("Top detection categories"))
-        self.category_bars = []
-        for index, color in enumerate(("#16a5ff", "#8b78ff", "#ff9f43")):
-            line = QHBoxLayout()
-            name = QLabel("Waiting for scan" if index == 0 else "")
-            name.setMinimumWidth(135)
-            bar = QProgressBar()
-            bar.setRange(0, 100)
-            bar.setValue(0)
-            bar.setTextVisible(False)
-            bar.setStyleSheet("QProgressBar::chunk { background: " + color + "; border-radius:5px; }")
-            count = QLabel("0")
-            count.setMinimumWidth(24)
-            line.addWidget(name)
-            line.addWidget(bar, 1)
-            line.addWidget(count)
-            category_layout.addLayout(line)
-            self.category_bars.append((name, bar, count))
-        chart_row.addWidget(risk_panel, 1)
-        chart_row.addWidget(category_panel, 1)
-        layout.addLayout(chart_row)
+            legend.addLayout(line)
+            self.risk_legend[name] = count
+        legend.addStretch()
+        risk_body.addLayout(legend, 4)
+        risk_layout.addLayout(risk_body)
+        charts.addWidget(risk_panel, 5)
+        layout.addLayout(charts)
 
-        info = QFrame()
-        info.setObjectName("Panel")
-        info_layout = QVBoxLayout(info)
-        info_layout.addWidget(QLabel("Analysis principles"))
-        info_layout.addWidget(QLabel("• Read-only scanning — source files are not changed."))
-        info_layout.addWidget(QLabel("• Scanned content is never executed."))
-        info_layout.addWidget(QLabel("• Findings are heuristic indicators, not proof of compromise."))
-        layout.addWidget(QLabel("• High / Medium / Low are triage priorities, not malware probabilities."))
-        layout.addWidget(info)
-        layout.addStretch()
+        bottom = QHBoxLayout()
+        bottom.setSpacing(14)
+        recent_panel = QFrame()
+        recent_panel.setObjectName("Panel")
+        recent_layout = QVBoxLayout(recent_panel)
+        recent_header = QHBoxLayout()
+        recent_title = QLabel("⚡   Recent Activity")
+        recent_title.setStyleSheet("font-size:16px;font-weight:700;color:#eaf5ff;")
+        recent_header.addWidget(recent_title)
+        recent_header.addStretch()
+        recent_layout.addLayout(recent_header)
+        self.recent_activity_labels = []
+        for _ in range(4):
+            line = QLabel("•  No scan activity yet")
+            line.setObjectName("Muted")
+            recent_layout.addWidget(line)
+            self.recent_activity_labels.append(line)
+        bottom.addWidget(recent_panel, 1)
+
+        updates_panel = QFrame()
+        updates_panel.setObjectName("Panel")
+        updates_layout = QVBoxLayout(updates_panel)
+        updates_title = QLabel("🚀   Latest Updates")
+        updates_title.setStyleSheet("font-size:16px;font-weight:700;color:#eaf5ff;")
+        updates_layout.addWidget(updates_title)
+        updates = [
+            f"✓  ShellHunt Desktop v{APP_VERSION} interface refresh",
+            "✓  Branded shield logo and improved navigation",
+            "✓  Risk charts use current scan findings",
+            "✓  Smooth page transitions and motion controls",
+        ]
+        for item in updates:
+            label = QLabel(item)
+            label.setObjectName("Muted")
+            updates_layout.addWidget(label)
+        bottom.addWidget(updates_panel, 1)
+        layout.addLayout(bottom)
+        layout.addStretch(1)
         return page
 
     def _build_scanner(self) -> QWidget:
@@ -533,7 +791,21 @@ class ShellHuntWindow(QMainWindow):
         self.card_high.set_value(sum(r.risk == "High" for r in flagged))
         self.card_medium.set_value(sum(r.risk == "Medium" for r in flagged))
         self.card_low.set_value(sum(r.risk == "Low" for r in flagged))
+        self.risk_trend.set_values([r.score for r in flagged[:20]])
         risk_counts = {name: sum(r.risk == name for r in flagged) for name in ("High", "Medium", "Low")}
+        self.risk_donut.set_counts(risk_counts)
+        risk_total = max(1, sum(risk_counts.values()))
+        for name, count_label in self.risk_legend.items():
+            count = risk_counts[name]
+            count_label.setText(f"{count}  •  {100 * count / risk_total:.1f}%")
+        activity = [
+            f"✓  Scan completed • {len(self.results)} supported files inspected",
+            f"●  {len(flagged)} files contained heuristic indicators",
+            f"▲  {risk_counts['High']} high-risk triage items",
+            f"◈  Custom rules: {'loaded' if self.rules_path else 'default rules'}",
+        ]
+        for label, message in zip(self.recent_activity_labels, activity):
+            label.setText(message)
         risk_max = max(1, len(flagged))
         for name, (bar, count) in self.risk_bars.items():
             count.setText(str(risk_counts[name]))
