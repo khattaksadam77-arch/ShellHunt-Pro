@@ -963,7 +963,7 @@ class ShellHuntWindow(QMainWindow):
         version_pill = QLabel(f"v{APP_VERSION}")
         version_pill.setObjectName("VersionPill")
         pill_row.addWidget(version_pill)
-        pill_row.addWidget(QLabel("Unreleased — Quick Scan + full Scan Report on Overview"), 1)
+        pill_row.addWidget(QLabel("Quick Scan + full Scan Report on Overview"), 1)
         updates_layout.addLayout(pill_row)
         for item in (
             "✓  Scan directly from Overview; full report result below",
@@ -1081,7 +1081,7 @@ class ShellHuntWindow(QMainWindow):
 
     def show_changelog(self):
         QMessageBox.information(
-            self, f"ShellHunt-Pro v{APP_VERSION} — Unreleased",
+            self, f"ShellHunt-Pro v{APP_VERSION}",
             "• Reference-matched neon dashboard using real scan data only\n"
             "• CI --fail-on exit codes, SARIF 2.1.0 export, allowlist\n"
             "• Context signals no longer flag otherwise clean files\n"

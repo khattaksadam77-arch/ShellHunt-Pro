@@ -1,10 +1,10 @@
 # Changelog
 
 All notable changes to ShellHunt-Pro are documented here. The latest
-published release is **3.1.0**; version **3.3.0** below is unreleased
-source only and has no published installer yet.
+published release is **3.3.0** (2026-12-25), with a Windows installer
+published on the GitHub Release. The previous release was **3.1.0**.
 
-## [3.3.0] - Unreleased
+## [3.3.0] - 2026-12-25
 
 ### Added
 
@@ -32,7 +32,7 @@ source only and has no published installer yet.
 - Reworked desktop workspace with a refined dark visual system, clearer
   navigation states, a workspace header and consistent controls. The
   PyInstaller Windows desktop build packages this same GUI source, so a
-  future installed EXE will use the redesigned interface.
+  installed EXE uses the redesigned interface.
 - CLI `--fail-on {none,low,medium,high}` for CI exit codes (default
   `none` preserves the previous always-exit-0 behavior).
 - CLI `--sarif` export of a SARIF 2.1.0 report (`<out>.sarif`) with rule
@@ -46,8 +46,8 @@ source only and has no published installer yet.
 
 ### Changed
 
-- Windows build artifact and installer version updated to 3.3.0 in the
-  build configuration (not yet published as a release).
+- Windows build artifact and installer version updated to 3.3.0 and
+  published as the v3.3.0 GitHub Release.
 - HTML reports now include finding line numbers.
 
 ### Fixed
@@ -55,8 +55,8 @@ source only and has no published installer yet.
 - Context signals (hidden filename, watched directory, recent
   modification) no longer flag an otherwise clean file; they only add
   weight when a content indicator exists.
-- Removed literal `\n` sequences from the README and clarified that the
-  published installer is v3.1.0 while the source is v3.3.0 unreleased.
+- Removed literal `\n` sequences from the README and clarified the
+  published version/installer wording for the v3.3.0 release.
 
 
 ## 3.1.0
@@ -94,7 +94,7 @@ source only and has no published installer yet.
 - Read-only scanning; no file execution or modification.
 
 
-## Unreleased — GUI usability and scan control
+## GUI usability and scan control
 - Added per-file scan progress reporting to the scanner API.
 - Added cooperative cancellation checks that stop safely between files.
 - Added a Stop scan control and partial-results review to the desktop GUI.

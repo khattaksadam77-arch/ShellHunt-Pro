@@ -7,12 +7,12 @@ ShellHunt recursively inspects supported files for suspicious indicators. It is 
 [![Download](https://img.shields.io/badge/Download-Windows%20Installer-blue?logo=windows)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases)
 [![Tests](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/actions/workflows/tests.yml)
 
-> **Version note:** the source in this repository is **v3.3.0 (unreleased)**.
-> The latest published GitHub Release and Windows installer is **v3.1.0**;
-> there is no v3.3.0 installer yet. Install from source (below) to use the
-> unreleased changes.
+> **Version note:** **v3.3.0** is the latest published release
+> (2026-12-25), including the Windows installer on the
+> [v3.3.0 GitHub Release](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/tag/v3.3.0).
+> The previous release was v3.1.0.
 
-## Unreleased (source v3.3.0)
+## What's new in v3.3.0
 
 - Neon dashboard redesign matched to the ShellHunt reference design:
   gradient Security Overview, icon metric cards with real shares and
@@ -42,7 +42,7 @@ ShellHunt recursively inspects supported files for suspicious indicators. It is 
 - `pyproject.toml` packaging: `pip install .` provides the `shellhunt`
   command; `pip install ".[gui]"` adds the desktop GUI dependency.
 
-## What was new in v3.1.0 (latest published release)
+## What was new in v3.1.0 (previous release)
 
 - Desktop dashboard now shows Low, Medium and High risk counts.
 - Keyboard shortcuts: **Ctrl+O** select folder, **Ctrl+E** export reports, **F1** open the in-app user guide.
@@ -69,9 +69,9 @@ ShellHunt recursively inspects supported files for suspicious indicators. It is 
 - Allowlist suppression by relative path or SHA-256, and CI exit codes with `--fail-on`.
 - Read-only scanning; files are never run or modified.
 
-## Download ShellHunt Desktop (v3.1.0)
+## Download ShellHunt Desktop (v3.3.0)
 
-**Windows users:** visit the [professional Download page](DOWNLOAD.md) or [GitHub Releases](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases) for the permanent v3.1.0 Windows installer (the latest published release; the v3.3.0 source has no installer yet). Download the `.exe` asset from the release Assets section; source-code ZIPs and Actions artifacts are not the installed application. If the Releases page has no published asset yet, a permanent installer release is not available.
+**Windows users:** download [`ShellHunt-Setup-3.3.0-Windows-x64.exe`](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/download/v3.3.0/ShellHunt-Setup-3.3.0-Windows-x64.exe) from the [v3.3.0 GitHub Release](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/tag/v3.3.0), or visit the [professional Download page](DOWNLOAD.md). Download the `.exe` asset from the release Assets section; source-code ZIPs and Actions artifacts are not the installed application.
 
 [![Get Windows Installer](https://img.shields.io/badge/Get%20Windows%20Installer-GitHub%20Releases-2563eb?style=for-the-badge&logo=windows)](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/latest)
 
@@ -79,7 +79,7 @@ ShellHunt recursively inspects supported files for suspicious indicators. It is 
 
 ![ShellHunt Desktop v3.3 dashboard — real screenshot, lab scan](docs/images/shellhunt-dashboard-v3.3.png)
 
-*Real screenshot of the v3.3.0 (unreleased) desktop GUI after scanning the
+*Real screenshot of the v3.3.0 desktop GUI after scanning the
 included `lab_webroot` fixtures. Counts, percentages and times are the actual
 scan results. The Windows installer EXE bundles this identical GUI source, so
 the installed interface matches the source GUI exactly.*
@@ -98,7 +98,7 @@ Use a 64-bit Python installation where available. On Windows, install Python fro
 
 ## Quick installation — Windows
 
-**Recommended — Windows installer:** Download [`ShellHunt-Setup-3.1.0-Windows-x64.exe`](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/download/v3.1.0/ShellHunt-Setup-3.1.0-Windows-x64.exe) from the [permanent v3.1.0 GitHub Release](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/tag/v3.1.0). Run the setup wizard; it installs for the current user, adds a Start Menu entry, offers an optional Desktop shortcut, and registers an uninstaller. The bundled desktop application does not require a separate Python installation.
+**Recommended — Windows installer:** Download [`ShellHunt-Setup-3.3.0-Windows-x64.exe`](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/download/v3.3.0/ShellHunt-Setup-3.3.0-Windows-x64.exe) from the [v3.3.0 GitHub Release](https://github.com/khattaksadam77-arch/ShellHunt-Pro/releases/tag/v3.3.0). Run the setup wizard; it installs for the current user, adds a Start Menu entry, offers an optional Desktop shortcut, and registers an uninstaller. The bundled desktop application does not require a separate Python installation.
 
 **Run from source instead:**
 1. Download or clone this repository and extract it to a normal folder, for example `C:\Tools\ShellHunt-Pro`.
