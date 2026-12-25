@@ -15,13 +15,14 @@ from __future__ import annotations
 
 import argparse
 import os
+import struct
 import sys
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from PySide6.QtCore import QRectF, Qt  # noqa: E402
+from PySide6.QtCore import QBuffer, QIODevice, QRectF, Qt  # noqa: E402
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPixmap  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
@@ -59,6 +60,37 @@ def _wizard_image(width: int, height: int, with_text: bool) -> QPixmap:
     return pixmap
 
 
+def _png_bytes(pixmap: QPixmap) -> bytes:
+    buffer = QBuffer()
+    buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+    if not pixmap.save(buffer, "PNG"):
+        raise RuntimeError("Could not encode icon PNG")
+    return bytes(buffer.data())
+
+
+def _ico_bytes() -> bytes:
+    """Pack a standards-compliant multi-size ICO with PNG entries.
+
+    Qt's own ICO writer emits a single uncompressed 256px DIB entry, which
+    PyInstaller's Windows icon copier rejects (error 193). PNG-compressed
+    entries (Windows Vista+) at every standard size are accepted by both
+    PyInstaller and Inno Setup.
+    """
+    images = [(size, _png_bytes(make_brand_pixmap(size))) for size in ICO_SIZES]
+    header = struct.pack("<HHH", 0, 1, len(images))
+    offset = len(header) + 16 * len(images)
+    entries = b""
+    payload = b""
+    for size, data in images:
+        dimension = 0 if size == 256 else size  # 0 means 256 in ICO format
+        entries += struct.pack(
+            "<BBBBHHII", dimension, dimension, 0, 0, 1, 32, len(data), offset
+        )
+        payload += data
+        offset += len(data)
+    return header + entries + payload
+
+
 def generate(out_dir: Path) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
@@ -67,10 +99,7 @@ def generate(out_dir: Path) -> list[Path]:
         raise RuntimeError(f"Could not write {png}")
     written.append(png)
     ico = out_dir / "shellhunt.ico"
-    # Qt's ICO writer stores the largest image; PyInstaller/Windows scale it.
-    # Save 256px so Explorer/taskbar/installer all stay sharp.
-    if not make_brand_pixmap(256).save(str(ico), "ICO"):
-        raise RuntimeError(f"Could not write {ico} (Qt ICO plugin unavailable)")
+    ico.write_bytes(_ico_bytes())
     written.append(ico)
     for name, size, text in (("wizard.bmp", (164, 314), True),
                              ("wizard-small.bmp", (55, 58), False)):
