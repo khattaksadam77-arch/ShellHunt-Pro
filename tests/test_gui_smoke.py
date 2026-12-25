@@ -17,7 +17,11 @@ class GuiStartupSmokeTest(unittest.TestCase):
     def test_main_window_constructs(self):
         window = ShellHuntWindow()
         self.assertIn(APP_VERSION, window.windowTitle())
-        self.assertEqual(window.pages.count(), 4)\n        self.assertIsNotNone(window.brand_mark)\n        self.assertIsNotNone(window.risk_trend)\n        self.assertTrue(window.motion_button.isChecked())\n        self.assertEqual(window.accent_selector.count(), 3)
+        self.assertEqual(window.pages.count(), 4)
+        self.assertIsNotNone(window.brand_mark)
+        self.assertIsNotNone(window.risk_trend)
+        self.assertTrue(window.motion_button.isChecked())
+        self.assertEqual(window.accent_selector.count(), 3)
         self.assertTrue(window.dashboard_nav.isChecked())
         self.assertTrue(window.nav_group.exclusive())
         self.assertEqual(window.card_low.value.text(), "0")
